@@ -7,3 +7,10 @@ pymupdf>=1.24
 python-dotenv>=1.0
 pytest>=8.0
 httpx>=0.27
+# backend
+sqlalchemy>=2.0
+alembic>=1.13
+argon2-cffi>=23.1
+pyjwt>=2.8
+# PostgreSQL driver (only needed when DATABASE_URL points to PostgreSQL)
+# psycopg[binary]>=3.1

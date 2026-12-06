@@ -83,3 +83,76 @@ Also his call: MRA at discharge is graded Ideal (LVEF 40%, lecture: MRA when EF 
 My sandbox cannot reach OpenRouter or HuggingFace, so **nothing was run against a real LLM**; the 35 tests use a mock model and the offline hash embedder.
 Please check first: (1) the model ids in `.env` still exist on OpenRouter (`openrouter/free` is the fallback), (2) whether the free model
 follows the JSON format (`OUTPUT_MODE=prompted`; try `tool` if not), (3) placement question quality, (4) retrieval quality with the default embedder.
+
+---
+
+# Backend (accounts, database, API for the frontend)
+
+The backend adds users, a database and ownership on top of the AI part, **without changing the clinical logic**.
+It lives in `app/backend/` and calls the same `TrainerService` methods as `app/api.py`.
+Hana's frontend guide is in **[docs/API_FOR_FRONTEND.md](docs/API_FOR_FRONTEND.md)**.
+
+## Quick start (Windows)
+Double-click **`Run Backend.bat`**. The first run creates `.venv` and installs packages. Then it starts the API in
+**fake mode** (offline fake AI, free, no API key) at http://localhost:8000 and opens http://localhost:8000/docs.
+
+## Manual setup
+```bash
+python -m venv .venv && .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python -m scripts.fix_blocked_pyd                         # Windows only: see "Windows note" below
+copy .env.example .env                                    # macOS/Linux: cp .env.example .env
+alembic upgrade head                                      # create / update the database (also done at startup)
+uvicorn app.backend.main:app --reload                     # http://127.0.0.1:8000/docs
+python -m pytest -q                                       # 49 tests, fully offline
+```
+`app.backend.main:app` is the API to run. `app.api:app` (Farah's original, with no login) still works for quick AI tests.
+
+## .env keys
+| Key | Default | Meaning |
+|---|---|---|
+| `FAKE_LLM` | `0` (`1` in `.env.example`) | `1` = offline fake model from `tests/fakes.py` + hash embedder. Free. Use it for frontend work |
+| `OPENROUTER_API_KEY` | | needed only when `FAKE_LLM=0` |
+| `MODEL_ID` | `deepseek/deepseek-v4-flash-0731:free` | main model (free). The paid demo model `deepseek/deepseek-v4.1-flash` is a commented line in `.env.example` |
+| `FALLBACK_MODEL_ID` | `openrouter/free` | used automatically if `MODEL_ID` fails |
+| `DATABASE_URL` | `sqlite:///data/app.db` | relative SQLite paths are taken from the project folder. PostgreSQL: `postgresql+psycopg://user:pass@host:5432/db` (and `pip install "psycopg[binary]"`) |
+| `DB_AUTO_MIGRATE` | `1` | run `alembic upgrade head` when the API starts |
+| `APP_ENV` | `development` | `production` makes the cookie `Secure` and requires `JWT_SECRET` |
+| `JWT_SECRET` | random per run in development | long random string. Without it, everyone is logged out when the server restarts |
+| `JWT_DAYS` | `7` | how long a login lasts |
+| `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3000` | frontend dev servers allowed to send the cookie |
+| `LOGIN_MAX_FAILURES` / `LOGIN_WINDOW_SECONDS` | `5` / `900` | login rate limit per IP + email |
+
+## Database
+SQLAlchemy 2 models are in `app/backend/db.py`. Alembic migrations are in `alembic/versions/`. They work on SQLite and PostgreSQL (JSON columns become JSONB on PostgreSQL).
+
+| Table | Content |
+|---|---|
+| `users` | id, email (unique), argon2 password hash, name, doctor_gender (male/female), created_at |
+| `placement_sessions` | id, user_id, state (Farah's `PlacementState` as JSON), level, score, weak_topics, created_at, finished_at |
+| `case_sessions` | id, user_id, placement_id, mode, level, state (`CaseState` as JSON), status (in_progress/finished), score, max_score, started_at, updated_at, finished_at |
+| `events` | every API action: time, user, session, type (`case_order`, `case_submit`, `login_failed`…), status code, payload (request + short result) |
+| `llm_calls` | every model request: time, model, call type (placement/narrate/justification), latency, success/error, tokens, cost (when the provider returns it), user, session |
+
+`app/backend/store.py` is the database version of Farah's `Store` interface. Sessions survive a server restart.
+Tests of the AI part still use her in-memory store.
+
+After changing a model in `db.py`: `alembic revision --autogenerate -m "what changed"`, check the file, then `alembic upgrade head`.
+
+## Accounts and ownership
+- `POST /auth/register | /auth/login | /auth/logout`, `GET /auth/me`. Passwords are hashed with argon2. The login is a JWT in an
+  httpOnly cookie (`SameSite=Lax`, `Secure` in production). Wrong logins are rate-limited (HTTP 429).
+- Every placement and case endpoint needs a login. Another user's session returns **404**.
+- Home page: `GET /me/sessions`, `GET /me/history`, `POST /case/{id}/resume`.
+- Each new case gets its own id, so one placement test can start several cases.
+
+## Frontend contract
+- `frontend-contract/api-types.ts` is generated from the OpenAPI schema (openapi-typescript). `index.ts` adds friendly names and a `fetch` helper.
+- After any API change, run **`frontend-contract\Regenerate Types.bat`** (or `python -m scripts.export_openapi`, then
+  `npm run generate` in `frontend-contract/`). A test fails if `openapi.json` is out of date.
+- `python -m scripts.make_api_examples` records real responses from the fake model into `docs/api-examples.json`.
+
+## Windows note
+If Windows Application Control blocks SQLAlchemy's compiled `.pyd` files ("An Application Control policy has blocked
+this file"), run `python -m scripts.fix_blocked_pyd`. It renames them to `.pyd.blocked`, and SQLAlchemy then uses its pure-Python
+code. `Run Backend.bat` does this automatically. Run it again after reinstalling SQLAlchemy.

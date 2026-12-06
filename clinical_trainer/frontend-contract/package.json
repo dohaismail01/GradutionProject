@@ -1,0 +1,11 @@
+{
+  "name": "clinical-trainer-frontend-contract",
+  "private": true,
+  "description": "TypeScript types generated from the backend's OpenAPI schema",
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o api-types.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.0"
+  }
+}

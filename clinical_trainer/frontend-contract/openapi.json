@@ -1,0 +1,2491 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Clinical Exam Trainer API",
+    "description": "Backend for the React frontend. Log in first (the cookie is sent automatically when you use `credentials: 'include'`).",
+    "version": "1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already registered"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong email or password"
+          },
+          "429": {
+            "description": "Too many attempts"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          }
+        }
+      }
+    },
+    "/placement/start": {
+      "post": {
+        "tags": [
+          "placement"
+        ],
+        "summary": "Placement Start",
+        "operationId": "placement_start_placement_start_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementStartOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "503": {
+            "description": "No LLM available to write questions"
+          }
+        }
+      }
+    },
+    "/placement/answer": {
+      "post": {
+        "tags": [
+          "placement"
+        ],
+        "summary": "Placement Answer",
+        "operationId": "placement_answer_placement_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementAnswerReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementAnswerOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "503": {
+            "description": "No LLM available to write the next question"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/start": {
+      "post": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Start",
+        "operationId": "case_start_case_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStartReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStageOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}": {
+      "get": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Get",
+        "operationId": "case_get_case__sid__get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStageOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}/resume": {
+      "post": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Resume",
+        "description": "Continue an unfinished case (from the home page). Same answer as GET /case/{id}.",
+        "operationId": "case_resume_case__sid__resume_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStageOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}/search": {
+      "get": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Search",
+        "operationId": "case_search_case__sid__search_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OptionView"
+                  },
+                  "title": "Response Case Search Case  Sid  Search Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}/order": {
+      "post": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Order",
+        "operationId": "case_order_case__sid__order_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}/submit": {
+      "post": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Submit",
+        "operationId": "case_submit_case__sid__submit_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Answer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}/patient-file": {
+      "get": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case File",
+        "operationId": "case_file_case__sid__patient_file_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientFile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/case/{sid}/review": {
+      "get": {
+        "tags": [
+          "case"
+        ],
+        "summary": "Case Review",
+        "operationId": "case_review_case__sid__review_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sessions": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "My Sessions",
+        "description": "All placement tests and cases of the user, newest first, split into in progress / finished.",
+        "operationId": "my_sessions_me_sessions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySessions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          }
+        }
+      }
+    },
+    "/me/history": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "My History",
+        "description": "Finished placement results and case scores, newest first.",
+        "operationId": "my_history_me_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Answer": {
+        "properties": {
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Selected"
+          },
+          "justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justification"
+          }
+        },
+        "type": "object",
+        "title": "Answer"
+      },
+      "CaseHistoryItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "teaching",
+              "exam"
+            ],
+            "title": "Mode"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Level"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "max_score": {
+            "type": "integer",
+            "title": "Max Score"
+          },
+          "percent": {
+            "type": "integer",
+            "title": "Percent"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "level",
+          "score",
+          "max_score",
+          "percent",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "CaseHistoryItem"
+      },
+      "CaseStageOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "teaching",
+              "exam"
+            ],
+            "title": "Mode"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Level"
+          },
+          "clock": {
+            "type": "string",
+            "title": "Clock"
+          },
+          "minutes_since_arrival": {
+            "type": "integer",
+            "title": "Minutes Since Arrival"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/VitalsView"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "null in Exam mode until the case is complete"
+          },
+          "max_so_far": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max So Far",
+            "description": "null in Exam mode until the case is complete"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StageView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the case is complete"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinalReview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when the case is complete"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "session_id",
+          "mode",
+          "level",
+          "clock",
+          "minutes_since_arrival",
+          "vitals",
+          "score",
+          "max_so_far",
+          "complete"
+        ],
+        "title": "CaseStageOut"
+      },
+      "CaseStartReq": {
+        "properties": {
+          "placement_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Id",
+            "description": "Finished placement test to take the level + weak topics from"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "teaching",
+              "exam"
+            ],
+            "title": "Mode",
+            "default": "teaching"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level",
+            "description": "Skip placement and choose a level (also overrides the placement level)"
+          },
+          "hidden_stroke": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Stroke",
+            "description": "Testing only: force the medium-level hidden-stroke variant"
+          }
+        },
+        "type": "object",
+        "title": "CaseStartReq"
+      },
+      "ExamMove": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "recorded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recorded"
+          },
+          "consequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consequence"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "stage",
+          "recorded",
+          "note"
+        ],
+        "title": "ExamMove",
+        "description": "Exam mode: the answer is recorded, nothing is graded until the final review."
+      },
+      "FinalReview": {
+        "properties": {
+          "final_score": {
+            "type": "integer",
+            "title": "Final Score"
+          },
+          "maximum": {
+            "type": "integer",
+            "title": "Maximum"
+          },
+          "percent": {
+            "type": "integer",
+            "title": "Percent"
+          },
+          "justification_score": {
+            "type": "integer",
+            "title": "Justification Score"
+          },
+          "justification_max": {
+            "type": "integer",
+            "title": "Justification Max"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewMove"
+            },
+            "type": "array",
+            "title": "Moves"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "final_score",
+          "maximum",
+          "percent",
+          "justification_score",
+          "justification_max",
+          "moves"
+        ],
+        "title": "FinalReview"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "database": {
+            "type": "boolean",
+            "title": "Database"
+          },
+          "fake_llm": {
+            "type": "boolean",
+            "title": "Fake Llm"
+          },
+          "llm_configured": {
+            "type": "boolean",
+            "title": "Llm Configured"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "fallback_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Model"
+          },
+          "lecture_chunks": {
+            "type": "integer",
+            "title": "Lecture Chunks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "database",
+          "fake_llm",
+          "llm_configured",
+          "model",
+          "fallback_model",
+          "lecture_chunks"
+        ],
+        "title": "HealthOut"
+      },
+      "LoginReq": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginReq"
+      },
+      "MoveItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "Ideal",
+              "Acceptable",
+              "Not useful",
+              "Harmful"
+            ],
+            "title": "Grade"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "feedback": {
+            "type": "string",
+            "title": "Feedback"
+          },
+          "ideal_better": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Better"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citations",
+            "default": []
+          },
+          "missed": {
+            "type": "boolean",
+            "title": "Missed",
+            "default": false
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "label",
+          "grade",
+          "points",
+          "feedback"
+        ],
+        "title": "MoveItem"
+      },
+      "MyHistory": {
+        "properties": {
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementHistoryItem"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseHistoryItem"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "placements",
+          "cases"
+        ],
+        "title": "MyHistory"
+      },
+      "MySessions": {
+        "properties": {
+          "in_progress": {
+            "items": {
+              "$ref": "#/components/schemas/SessionSummary"
+            },
+            "type": "array",
+            "title": "In Progress"
+          },
+          "finished": {
+            "items": {
+              "$ref": "#/components/schemas/SessionSummary"
+            },
+            "type": "array",
+            "title": "Finished"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_progress",
+          "finished"
+        ],
+        "title": "MySessions"
+      },
+      "OkOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "OkOut"
+      },
+      "OptionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "OptionView"
+      },
+      "OrderGrading": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "Ideal",
+              "Acceptable",
+              "Not useful",
+              "Harmful"
+            ],
+            "title": "Grade"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "feedback": {
+            "type": "string",
+            "title": "Feedback"
+          },
+          "ideal_better": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Better"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "label",
+          "grade",
+          "points",
+          "feedback"
+        ],
+        "title": "OrderGrading"
+      },
+      "OrderOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "teaching",
+              "exam"
+            ],
+            "title": "Mode"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Level"
+          },
+          "clock": {
+            "type": "string",
+            "title": "Clock"
+          },
+          "minutes_since_arrival": {
+            "type": "integer",
+            "title": "Minutes Since Arrival"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/VitalsView"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "null in Exam mode until the case is complete"
+          },
+          "max_so_far": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max So Far",
+            "description": "null in Exam mode until the case is complete"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "budget_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Left"
+          },
+          "grading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderGrading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Teaching mode only"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "session_id",
+          "mode",
+          "level",
+          "clock",
+          "minutes_since_arrival",
+          "vitals",
+          "score",
+          "max_so_far",
+          "complete",
+          "result",
+          "budget_left"
+        ],
+        "title": "OrderOut"
+      },
+      "OrderReq": {
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "title": "Option Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option_id"
+        ],
+        "title": "OrderReq"
+      },
+      "PatientFile": {
+        "properties": {
+          "clock": {
+            "type": "string",
+            "title": "Clock"
+          },
+          "minutes_since_arrival": {
+            "type": "integer",
+            "title": "Minutes Since Arrival"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/VitalsView"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PatientFileResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "clock",
+          "minutes_since_arrival",
+          "vitals",
+          "results",
+          "actions"
+        ],
+        "title": "PatientFile"
+      },
+      "PatientFileResult": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "ordered_at_min": {
+            "type": "integer",
+            "title": "Ordered At Min"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "resulted",
+              "pending"
+            ],
+            "title": "Status"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "test",
+          "ordered_at_min",
+          "status",
+          "result"
+        ],
+        "title": "PatientFileResult"
+      },
+      "PlacementAnswerOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacementQuestionOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Next question (when finished is false)"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level",
+            "description": "When finished"
+          },
+          "score_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Percent"
+          },
+          "weak_topics": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weak Topics"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlacementReviewItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "session_id",
+          "finished"
+        ],
+        "title": "PlacementAnswerOut"
+      },
+      "PlacementAnswerReq": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "choice": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Choice",
+            "description": "Index 0-3 of the chosen option"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "choice"
+        ],
+        "title": "PlacementAnswerReq"
+      },
+      "PlacementHistoryItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Level"
+          },
+          "score_percent": {
+            "type": "integer",
+            "title": "Score Percent"
+          },
+          "weak_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weak Topics"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "level",
+          "score_percent",
+          "weak_topics",
+          "finished_at"
+        ],
+        "title": "PlacementHistoryItem"
+      },
+      "PlacementQuestionOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "stem": {
+            "type": "string",
+            "title": "Stem"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "difficulty_hint": {
+            "type": "null",
+            "title": "Difficulty Hint"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "index",
+          "total",
+          "stem",
+          "options"
+        ],
+        "title": "PlacementQuestionOut"
+      },
+      "PlacementReviewItem": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "your_answer": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Your Answer"
+          },
+          "correct_index": {
+            "type": "integer",
+            "title": "Correct Index"
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "lecture": {
+            "type": "string",
+            "title": "Lecture"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "question",
+          "options",
+          "your_answer",
+          "correct_index",
+          "correct",
+          "explanation",
+          "lecture"
+        ],
+        "title": "PlacementReviewItem"
+      },
+      "PlacementStartOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "question": {
+            "$ref": "#/components/schemas/PlacementQuestionOut"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "session_id",
+          "question"
+        ],
+        "title": "PlacementStartOut"
+      },
+      "RegisterReq": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "doctor_gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "title": "Doctor Gender"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "name",
+          "doctor_gender"
+        ],
+        "title": "RegisterReq"
+      },
+      "ReviewJustification": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "text",
+          "score",
+          "comment"
+        ],
+        "title": "ReviewJustification"
+      },
+      "ReviewMove": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "your_choices": {
+            "items": {
+              "$ref": "#/components/schemas/MoveItem"
+            },
+            "type": "array",
+            "title": "Your Choices"
+          },
+          "ideal_path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ideal Path"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "max_points": {
+            "type": "integer",
+            "title": "Max Points"
+          },
+          "consequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consequence"
+          },
+          "justification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewJustification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "stage",
+          "your_choices",
+          "ideal_path",
+          "points",
+          "max_points"
+        ],
+        "title": "ReviewMove"
+      },
+      "SessionSummary": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "placement",
+              "case"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "finished"
+            ],
+            "title": "Status"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "teaching",
+                  "exam"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "case: points; placement: percent"
+          },
+          "max_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Score"
+          },
+          "progress": {
+            "type": "string",
+            "title": "Progress",
+            "description": "Short text for the card, e.g. 'Question 4 of 10' or 'Reperfusion'"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "status",
+          "progress",
+          "started_at"
+        ],
+        "title": "SessionSummary"
+      },
+      "StageView": {
+        "properties": {
+          "stage_id": {
+            "type": "string",
+            "title": "Stage Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "orders",
+              "multi",
+              "single",
+              "rank",
+              "info"
+            ],
+            "title": "Kind"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "narrative": {
+            "type": "string",
+            "title": "Narrative"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionView"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "budget_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Total"
+          },
+          "budget_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Left"
+          },
+          "min_select": {
+            "type": "integer",
+            "title": "Min Select",
+            "default": 1
+          },
+          "max_select": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Select"
+          },
+          "justification_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justification Prompt"
+          },
+          "llm_used": {
+            "type": "boolean",
+            "title": "Llm Used",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage_id",
+          "title",
+          "kind",
+          "phase",
+          "narrative",
+          "prompt"
+        ],
+        "title": "StageView"
+      },
+      "SubmitOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "teaching",
+              "exam"
+            ],
+            "title": "Mode"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Level"
+          },
+          "clock": {
+            "type": "string",
+            "title": "Clock"
+          },
+          "minutes_since_arrival": {
+            "type": "integer",
+            "title": "Minutes Since Arrival"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/VitalsView"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "null in Exam mode until the case is complete"
+          },
+          "max_so_far": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max So Far",
+            "description": "null in Exam mode until the case is complete"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "move": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeachingMove"
+              },
+              {
+                "$ref": "#/components/schemas/ExamMove"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Move"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StageView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinalReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "session_id",
+          "mode",
+          "level",
+          "clock",
+          "minutes_since_arrival",
+          "vitals",
+          "score",
+          "max_so_far",
+          "complete"
+        ],
+        "title": "SubmitOut"
+      },
+      "TeachingMove": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "max_points": {
+            "type": "integer",
+            "title": "Max Points"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MoveItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "consequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consequence"
+          },
+          "justification_feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justification Feedback"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "stage",
+          "points",
+          "max_points",
+          "items"
+        ],
+        "title": "TeachingMove",
+        "description": "Teaching mode (and any move after the case is complete): grades, points, feedback."
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "doctor_gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "title": "Doctor Gender"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "name",
+          "doctor_gender",
+          "created_at"
+        ],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VitalsView": {
+        "properties": {
+          "hr": {
+            "type": "integer",
+            "title": "Hr"
+          },
+          "bp": {
+            "type": "string",
+            "title": "Bp"
+          },
+          "rr": {
+            "type": "integer",
+            "title": "Rr"
+          },
+          "spo2": {
+            "type": "integer",
+            "title": "Spo2"
+          },
+          "temp": {
+            "type": "number",
+            "title": "Temp"
+          },
+          "rhythm": {
+            "type": "string",
+            "title": "Rhythm"
+          },
+          "trend": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down",
+                "steady"
+              ]
+            },
+            "type": "object",
+            "title": "Trend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hr",
+          "bp",
+          "rr",
+          "spo2",
+          "temp",
+          "rhythm",
+          "trend"
+        ],
+        "title": "VitalsView"
+      }
+    }
+  }
+}

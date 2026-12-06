@@ -1,0 +1,2448 @@
+{
+  "register": {
+    "status": 201,
+    "body": {
+      "id": "6af032c14ee646d985cf7c77b71834b8",
+      "email": "sara@example.com",
+      "name": "Sara Ali",
+      "doctor_gender": "female",
+      "created_at": "2026-12-05T13:21:29.952251Z"
+    }
+  },
+  "register_duplicate": {
+    "status": 409,
+    "body": {
+      "detail": "This email is already registered"
+    }
+  },
+  "validation_error": {
+    "status": 422,
+    "body": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body",
+            "email"
+          ],
+          "msg": "Value error, not a valid email address",
+          "input": "sara",
+          "ctx": {
+            "error": {}
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "body",
+            "password"
+          ],
+          "msg": "String should have at least 8 characters",
+          "input": "x",
+          "ctx": {
+            "min_length": 8
+          }
+        },
+        {
+          "type": "string_too_short",
+          "loc": [
+            "body",
+            "name"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": "",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "literal_error",
+          "loc": [
+            "body",
+            "doctor_gender"
+          ],
+          "msg": "Input should be 'male' or 'female'",
+          "input": "other",
+          "ctx": {
+            "expected": "'male' or 'female'"
+          }
+        }
+      ]
+    }
+  },
+  "logout": {
+    "status": 200,
+    "body": {
+      "ok": true
+    }
+  },
+  "not_logged_in": {
+    "status": 401,
+    "body": {
+      "detail": "Not logged in"
+    }
+  },
+  "login_wrong": {
+    "status": 401,
+    "body": {
+      "detail": "Wrong email or password"
+    }
+  },
+  "login": {
+    "status": 200,
+    "body": {
+      "id": "6af032c14ee646d985cf7c77b71834b8",
+      "email": "sara@example.com",
+      "name": "Sara Ali",
+      "doctor_gender": "female",
+      "created_at": "2026-12-05T13:21:29.952251Z"
+    }
+  },
+  "me": {
+    "status": 200,
+    "body": {
+      "id": "6af032c14ee646d985cf7c77b71834b8",
+      "email": "sara@example.com",
+      "name": "Sara Ali",
+      "doctor_gender": "female",
+      "created_at": "2026-12-05T13:21:29.952251Z"
+    }
+  },
+  "health": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "database": true,
+      "fake_llm": true,
+      "llm_configured": true,
+      "model": "fake",
+      "fallback_model": null,
+      "lecture_chunks": 354
+    }
+  },
+  "placement_start": {
+    "status": 200,
+    "body": {
+      "session_id": "57fb329bcb3a4f8c860cd6df2810df7b",
+      "question": {
+        "index": 0,
+        "total": 10,
+        "stem": "A patient is being assessed in the CHD clinic. Which statement is correct?",
+        "options": [
+          "Wrong statement A",
+          "Wrong statement C",
+          "Correct statement",
+          "Wrong statement B"
+        ],
+        "difficulty_hint": null
+      }
+    }
+  },
+  "placement_answer_next": {
+    "status": 200,
+    "body": {
+      "session_id": "57fb329bcb3a4f8c860cd6df2810df7b",
+      "finished": false,
+      "question": {
+        "index": 1,
+        "total": 10,
+        "stem": "A patient is being assessed in the Valvular 1 clinic. Which statement is correct?",
+        "options": [
+          "Wrong statement C",
+          "Wrong statement B",
+          "Wrong statement A",
+          "Correct statement"
+        ],
+        "difficulty_hint": null
+      },
+      "level": null,
+      "score_percent": null,
+      "weak_topics": null,
+      "review": null
+    }
+  },
+  "placement_answer_finished": {
+    "status": 200,
+    "body": {
+      "session_id": "57fb329bcb3a4f8c860cd6df2810df7b",
+      "finished": true,
+      "question": null,
+      "level": "easy",
+      "score_percent": 33,
+      "weak_topics": [
+        "CHD",
+        "Arrhythmia",
+        "Aorta",
+        "Heart Failure",
+        "Hypertension"
+      ],
+      "review": [
+        {
+          "question": "A patient is being assessed in the CHD clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement A",
+            "Wrong statement C",
+            "Correct statement",
+            "Wrong statement B"
+          ],
+          "your_answer": 3,
+          "correct_index": 2,
+          "correct": false,
+          "explanation": "Because the CHD lecture says so.",
+          "lecture": "CHD lecture, p.9"
+        },
+        {
+          "question": "A patient is being assessed in the Valvular 1 clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement C",
+            "Wrong statement B",
+            "Wrong statement A",
+            "Correct statement"
+          ],
+          "your_answer": 3,
+          "correct_index": 3,
+          "correct": true,
+          "explanation": "Because the Valvular 1 lecture says so.",
+          "lecture": "Valvular 1 lecture, p.9"
+        },
+        {
+          "question": "A patient is being assessed in the Arrhythmia clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement A",
+            "Correct statement",
+            "Wrong statement B",
+            "Wrong statement C"
+          ],
+          "your_answer": 2,
+          "correct_index": 1,
+          "correct": false,
+          "explanation": "Because the Arrhythmia lecture says so.",
+          "lecture": "Arrhythmia lecture, p.6"
+        },
+        {
+          "question": "A patient is being assessed in the Pericardial clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement B",
+            "Wrong statement A",
+            "Wrong statement C",
+            "Correct statement"
+          ],
+          "your_answer": 3,
+          "correct_index": 3,
+          "correct": true,
+          "explanation": "Because the Pericardial lecture says so.",
+          "lecture": "Pericardial lecture, p.14"
+        },
+        {
+          "question": "A patient is being assessed in the Aorta clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement C",
+            "Wrong statement A",
+            "Correct statement",
+            "Wrong statement B"
+          ],
+          "your_answer": 3,
+          "correct_index": 2,
+          "correct": false,
+          "explanation": "Because the Aorta lecture says so.",
+          "lecture": "Aorta lecture, p.3"
+        },
+        {
+          "question": "A patient is being assessed in the IHD clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement C",
+            "Wrong statement A",
+            "Wrong statement B",
+            "Correct statement"
+          ],
+          "your_answer": 3,
+          "correct_index": 3,
+          "correct": true,
+          "explanation": "Because the IHD lecture says so.",
+          "lecture": "IHD lecture, p.4"
+        },
+        {
+          "question": "A patient is being assessed in the Heart Failure clinic. Which statement is correct?",
+          "options": [
+            "Correct statement",
+            "Wrong statement B",
+            "Wrong statement C",
+            "Wrong statement A"
+          ],
+          "your_answer": 1,
+          "correct_index": 0,
+          "correct": false,
+          "explanation": "Because the Heart Failure lecture says so.",
+          "lecture": "Heart Failure lecture, p.7"
+        },
+        {
+          "question": "A patient is being assessed in the Valvular 2 clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement C",
+            "Correct statement",
+            "Wrong statement A",
+            "Wrong statement B"
+          ],
+          "your_answer": 1,
+          "correct_index": 1,
+          "correct": true,
+          "explanation": "Because the Valvular 2 lecture says so.",
+          "lecture": "Valvular 2 lecture, p.6"
+        },
+        {
+          "question": "A patient is being assessed in the Hypertension clinic. Which statement is correct?",
+          "options": [
+            "Wrong statement C",
+            "Correct statement",
+            "Wrong statement B",
+            "Wrong statement A"
+          ],
+          "your_answer": 2,
+          "correct_index": 1,
+          "correct": false,
+          "explanation": "Because the Hypertension lecture says so.",
+          "lecture": "Hypertension lecture, p.10"
+        },
+        {
+          "question": "A patient is being assessed in the Infective Endocarditis clinic. Which statement is correct?",
+          "options": [
+            "Correct statement",
+            "Wrong statement B",
+            "Wrong statement A",
+            "Wrong statement C"
+          ],
+          "your_answer": 0,
+          "correct_index": 0,
+          "correct": true,
+          "explanation": "Because the Infective Endocarditis lecture says so.",
+          "lecture": "Infective Endocarditis lecture, p.1"
+        }
+      ]
+    }
+  },
+  "case_start_teaching": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "03:00",
+      "minutes_since_arrival": 0,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 0,
+      "max_so_far": 12,
+      "complete": false,
+      "stage": {
+        "stage_id": "triage",
+        "title": "First contact: assessment",
+        "kind": "orders",
+        "phase": "Emergency department, 03:00",
+        "narrative": "03:00. Mr. Adel, 58, diabetic, hypertensive and a 20-a-day smoker, arrives with central crushing chest pain that started 2 hours ago at rest, radiating to the left arm, with sweating. Rest has not relieved it. HR 92 regular, BP 138/86, RR 20, SpO2 96% on room air, afebrile. He is sweaty and anxious; chest clear; heart sounds normal, no murmur. You are in a PCI-capable hospital (cath lab on site). Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": "Which lecture principle applies here?",
+        "prompt": "Search for the tests and questions you want, one at a time. Each one costs time and your budget is limited.",
+        "options": [],
+        "budget_total": 8,
+        "budget_left": 8,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    }
+  },
+  "search_empty_result": {
+    "status": 200,
+    "body": []
+  },
+  "search": {
+    "status": 200,
+    "body": [
+      {
+        "id": "ecg",
+        "label": "12-lead ECG"
+      },
+      {
+        "id": "troponin",
+        "label": "Troponin"
+      },
+      {
+        "id": "lysis_screen",
+        "label": "Screen for fibrinolysis contraindications (stroke, bleeding, surgery, trauma)"
+      },
+      {
+        "id": "hba1c",
+        "label": "HbA1c"
+      },
+      {
+        "id": "egd",
+        "label": "Upper GI endoscopy"
+      }
+    ]
+  },
+  "order_teaching": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "03:03",
+      "minutes_since_arrival": 3,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 3,
+      "max_so_far": 12,
+      "complete": false,
+      "result": "Sample sent. Result expected in about 60 min.",
+      "budget_left": 7,
+      "grading": {
+        "label": "Troponin",
+        "grade": "Ideal",
+        "points": 3,
+        "feedback": "Confirms myocardial necrosis (rise of cardiac biomarkers is required for the diagnosis of MI), but with ST elevation you do not wait for it.",
+        "ideal_better": null
+      }
+    }
+  },
+  "order_error_repeat": {
+    "status": 400,
+    "body": {
+      "detail": "Already ordered"
+    }
+  },
+  "patient_file": {
+    "status": 200,
+    "body": {
+      "clock": "03:03",
+      "minutes_since_arrival": 3,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "results": [
+        {
+          "test": "Troponin",
+          "ordered_at_min": 0,
+          "status": "pending",
+          "result": "Pending (expected at +60 min)"
+        }
+      ],
+      "actions": [
+        "[+0 min] Ordered: Troponin"
+      ]
+    }
+  },
+  "submit_after_orders": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "03:11",
+      "minutes_since_arrival": 11,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 12,
+      "max_so_far": 21,
+      "complete": false,
+      "move": {
+        "stage": "First contact: assessment",
+        "points": 12,
+        "max_points": 12,
+        "items": [
+          {
+            "label": "Troponin",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "Confirms myocardial necrosis (rise of cardiac biomarkers is required for the diagnosis of MI), but with ST elevation you do not wait for it.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.17"
+            ],
+            "missed": false
+          },
+          {
+            "label": "12-lead ECG",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "ACS is diagnosed from prolonged angina + ECG + troponin; the ECG must be done within 10 minutes of first contact and here shows an inferior STEMI.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.4"
+            ],
+            "missed": false
+          },
+          {
+            "label": "Focused pain history (onset, character, radiation)",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "A careful history is the cornerstone of diagnosing chest pain: here the pain is typical of ischaemia (pressing, built up over minutes, no back pain).",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.13"
+            ],
+            "missed": false
+          },
+          {
+            "label": "Continuous cardiac monitoring (defibrillator at bedside)",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "Early arrhythmias, including VT/VF, are complications of STEMI, so continuous rhythm monitoring is essential.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.13"
+            ],
+            "missed": false
+          }
+        ],
+        "consequence": null,
+        "justification_feedback": null
+      },
+      "stage": {
+        "stage_id": "loading",
+        "title": "Adjunctive therapy while reperfusion is arranged",
+        "kind": "multi",
+        "phase": "Emergency department",
+        "narrative": "The ECG shows an inferior STEMI. While you arrange reperfusion, which adjunctive therapy do you give now? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": "Which lecture principle applies here?",
+        "prompt": "Select everything you give now. Choose carefully: more is not better.",
+        "options": [
+          {
+            "id": "nsaid",
+            "label": "Ibuprofen for chest pain"
+          },
+          {
+            "id": "acei_now",
+            "label": "Start an ACE inhibitor now"
+          },
+          {
+            "id": "statin",
+            "label": "High-intensity statin (target LDL below 55 mg/dl)"
+          },
+          {
+            "id": "clopidogrel600",
+            "label": "Clopidogrel 600 mg loading dose"
+          },
+          {
+            "id": "enoxaparin",
+            "label": "Enoxaparin 0.5 mg/kg IV bolus"
+          },
+          {
+            "id": "bb_iv",
+            "label": "Start a beta-blocker now"
+          },
+          {
+            "id": "ufh",
+            "label": "Unfractionated heparin 70-100 IU/kg IV bolus"
+          },
+          {
+            "id": "aspirin300",
+            "label": "Aspirin 300 mg loading dose"
+          },
+          {
+            "id": "ticagrelor180",
+            "label": "Ticagrelor 180 mg loading dose"
+          },
+          {
+            "id": "verapamil",
+            "label": "IV verapamil"
+          },
+          {
+            "id": "aspirin75",
+            "label": "Aspirin 75 mg"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    },
+    "request": {
+      "selected": []
+    }
+  },
+  "stage_multi": {
+    "stage_id": "loading",
+    "title": "Adjunctive therapy while reperfusion is arranged",
+    "kind": "multi",
+    "phase": "Emergency department",
+    "narrative": "The ECG shows an inferior STEMI. While you arrange reperfusion, which adjunctive therapy do you give now? Take a moment to think carefully about the most important next step before you act in this situation.",
+    "hint": "Which lecture principle applies here?",
+    "prompt": "Select everything you give now. Choose carefully: more is not better.",
+    "options": [
+      {
+        "id": "nsaid",
+        "label": "Ibuprofen for chest pain"
+      },
+      {
+        "id": "acei_now",
+        "label": "Start an ACE inhibitor now"
+      },
+      {
+        "id": "statin",
+        "label": "High-intensity statin (target LDL below 55 mg/dl)"
+      },
+      {
+        "id": "clopidogrel600",
+        "label": "Clopidogrel 600 mg loading dose"
+      },
+      {
+        "id": "enoxaparin",
+        "label": "Enoxaparin 0.5 mg/kg IV bolus"
+      },
+      {
+        "id": "bb_iv",
+        "label": "Start a beta-blocker now"
+      },
+      {
+        "id": "ufh",
+        "label": "Unfractionated heparin 70-100 IU/kg IV bolus"
+      },
+      {
+        "id": "aspirin300",
+        "label": "Aspirin 300 mg loading dose"
+      },
+      {
+        "id": "ticagrelor180",
+        "label": "Ticagrelor 180 mg loading dose"
+      },
+      {
+        "id": "verapamil",
+        "label": "IV verapamil"
+      },
+      {
+        "id": "aspirin75",
+        "label": "Aspirin 75 mg"
+      }
+    ],
+    "budget_total": null,
+    "budget_left": null,
+    "min_select": 1,
+    "max_select": null,
+    "justification_prompt": null,
+    "llm_used": true
+  },
+  "submit_after_multi": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "03:16",
+      "minutes_since_arrival": 16,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 21,
+      "max_so_far": 24,
+      "complete": false,
+      "move": {
+        "stage": "Adjunctive therapy while reperfusion is arranged",
+        "points": 9,
+        "max_points": 9,
+        "items": [
+          {
+            "label": "Aspirin 300 mg loading dose",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "DAPT starts with an aspirin loading dose of 150-300 mg.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.12"
+            ],
+            "missed": false
+          },
+          {
+            "label": "Clopidogrel 600 mg loading dose",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "Clopidogrel 600 mg or ticagrelor 180 mg is the P2Y12 loading partner of aspirin. With fibrinolysis, clopidogrel is the partner.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.12"
+            ],
+            "missed": false
+          },
+          {
+            "label": "Unfractionated heparin 70-100 IU/kg IV bolus",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "A parenteral anticoagulant is part of STEMI adjunctive therapy: UFH 70-100 IU/kg IV bolus or enoxaparin 0.5 mg/kg IV.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.12"
+            ],
+            "missed": false
+          }
+        ],
+        "consequence": null,
+        "justification_feedback": null
+      },
+      "stage": {
+        "stage_id": "reperf",
+        "title": "Reperfusion strategy",
+        "kind": "single",
+        "phase": "Emergency department",
+        "narrative": "Time is muscle. Pain is ongoing. Troponin is not back yet. The cath lab on site can perform primary PCI well within 120 minutes. What do you do? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": "Which lecture principle applies here?",
+        "prompt": "Choose ONE reperfusion strategy.",
+        "options": [
+          {
+            "id": "ppci",
+            "label": "Primary PCI (activate the cath lab / arrange transfer)"
+          },
+          {
+            "id": "ct_first",
+            "label": "CT aortography first, to exclude dissection before any reperfusion"
+          },
+          {
+            "id": "wait_trop",
+            "label": "Wait for the troponin result before deciding"
+          },
+          {
+            "id": "lysis",
+            "label": "Fibrinolysis"
+          },
+          {
+            "id": "medical_only",
+            "label": "Medical therapy only and observe in the CCU"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": "In 2-3 lines, justify your reperfusion decision.",
+        "llm_used": true
+      },
+      "review": null
+    },
+    "request": {
+      "selected": [
+        "aspirin300",
+        "clopidogrel600",
+        "ufh"
+      ]
+    }
+  },
+  "stage_single": {
+    "stage_id": "reperf",
+    "title": "Reperfusion strategy",
+    "kind": "single",
+    "phase": "Emergency department",
+    "narrative": "Time is muscle. Pain is ongoing. Troponin is not back yet. The cath lab on site can perform primary PCI well within 120 minutes. What do you do? Take a moment to think carefully about the most important next step before you act in this situation.",
+    "hint": "Which lecture principle applies here?",
+    "prompt": "Choose ONE reperfusion strategy.",
+    "options": [
+      {
+        "id": "ppci",
+        "label": "Primary PCI (activate the cath lab / arrange transfer)"
+      },
+      {
+        "id": "ct_first",
+        "label": "CT aortography first, to exclude dissection before any reperfusion"
+      },
+      {
+        "id": "wait_trop",
+        "label": "Wait for the troponin result before deciding"
+      },
+      {
+        "id": "lysis",
+        "label": "Fibrinolysis"
+      },
+      {
+        "id": "medical_only",
+        "label": "Medical therapy only and observe in the CCU"
+      }
+    ],
+    "budget_total": null,
+    "budget_left": null,
+    "min_select": 1,
+    "max_select": null,
+    "justification_prompt": "In 2-3 lines, justify your reperfusion decision.",
+    "llm_used": true
+  },
+  "submit_after_single_with_justification": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "04:01",
+      "minutes_since_arrival": 61,
+      "vitals": {
+        "hr": 0,
+        "bp": "0/0",
+        "rr": 0,
+        "spo2": 70,
+        "temp": 36.8,
+        "rhythm": "VF",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 24,
+      "max_so_far": 27,
+      "complete": false,
+      "move": {
+        "stage": "Reperfusion strategy",
+        "points": 3,
+        "max_points": 3,
+        "items": [
+          {
+            "label": "Primary PCI (activate the cath lab / arrange transfer)",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "Primary PCI is the preferred reperfusion when it can be done in under 120 minutes.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.16"
+            ],
+            "missed": false
+          }
+        ],
+        "consequence": null,
+        "justification_feedback": "Good reasoning."
+      },
+      "stage": {
+        "stage_id": "vf",
+        "title": "Complication: ventricular fibrillation",
+        "kind": "single",
+        "phase": "CCU, a few hours after reperfusion",
+        "narrative": "A few hours after reperfusion the monitor alarms: ventricular fibrillation. The patient is unresponsive with no pulse. Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": "Which lecture principle applies here?",
+        "prompt": "Choose ONE immediate action.",
+        "options": [
+          {
+            "id": "vf_wait",
+            "label": "Observe: the rhythm may self-terminate"
+          },
+          {
+            "id": "vf_amio",
+            "label": "Check electrolytes and give amiodarone first"
+          },
+          {
+            "id": "vf_sync",
+            "label": "Synchronized cardioversion"
+          },
+          {
+            "id": "vf_defib",
+            "label": "CPR and immediate defibrillation"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    },
+    "request": {
+      "selected": [
+        "ppci"
+      ],
+      "justification": "Primary PCI is available on site within 120 minutes, so it beats lysis."
+    }
+  },
+  "submit_after_single": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "04:03",
+      "minutes_since_arrival": 63,
+      "vitals": {
+        "hr": 35,
+        "bp": "47/29",
+        "rr": 7,
+        "spo2": 80,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "up",
+          "sys": "up",
+          "rr": "up",
+          "spo2": "up"
+        }
+      },
+      "score": 27,
+      "max_so_far": 39,
+      "complete": false,
+      "move": {
+        "stage": "Complication: ventricular fibrillation",
+        "points": 3,
+        "max_points": 3,
+        "items": [
+          {
+            "label": "CPR and immediate defibrillation",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "VF means no cardiac output: emergency CPR and defibrillation are mandatory. Ischaemia and electrolytes are corrected afterwards.",
+            "ideal_better": null,
+            "citations": [
+              "Arrhythmia lecture, p.24"
+            ],
+            "missed": false
+          }
+        ],
+        "consequence": null,
+        "justification_feedback": null
+      },
+      "stage": {
+        "stage_id": "ward",
+        "title": "After reperfusion: in-hospital care",
+        "kind": "multi",
+        "phase": "CCU / ward, day 1-2",
+        "narrative": "The patient is stable, pain-free and in sinus rhythm. Which in-hospital measures do you take? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": "Which lecture principle applies here?",
+        "prompt": "Select everything you start or do.",
+        "options": [
+          {
+            "id": "w_statin",
+            "label": "High-intensity statin (target LDL below 55 mg/dl)"
+          },
+          {
+            "id": "w_stop_asp",
+            "label": "Stop aspirin now that the pain has gone"
+          },
+          {
+            "id": "w_ccb",
+            "label": "Calcium channel blocker instead of the beta-blocker"
+          },
+          {
+            "id": "w_nsaid",
+            "label": "Ibuprofen for residual chest wall ache"
+          },
+          {
+            "id": "w_echo",
+            "label": "Echocardiography to assess LV function"
+          },
+          {
+            "id": "w_bb",
+            "label": "Oral beta-blocker"
+          },
+          {
+            "id": "w_acei",
+            "label": "ACE inhibitor (or ARB)"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    },
+    "request": {
+      "selected": [
+        "vf_defib"
+      ]
+    }
+  },
+  "stage_rank": {
+    "stage_id": "day3_rank",
+    "title": "Sequence your priorities",
+    "kind": "rank",
+    "phase": "Ward, day 3",
+    "narrative": "Before handover to the cardiothoracic team, put your priorities in order. Take a moment to think carefully about the most important next step before you act in this situation.",
+    "hint": "Which lecture principle applies here?",
+    "prompt": "Drag these into the order you would do them, first to last.",
+    "options": [
+      {
+        "id": "r_o2",
+        "label": "Oxygen / NIV"
+      },
+      {
+        "id": "r_echo",
+        "label": "Urgent echo"
+      },
+      {
+        "id": "r_surg",
+        "label": "Urgent surgical referral"
+      },
+      {
+        "id": "r_nor",
+        "label": "Vasopressor or inotrope"
+      },
+      {
+        "id": "r_iabp",
+        "label": "Balloon pump bridge"
+      }
+    ],
+    "budget_total": null,
+    "budget_left": null,
+    "min_select": 1,
+    "max_select": null,
+    "justification_prompt": null,
+    "llm_used": true
+  },
+  "submit_after_rank": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "05:08",
+      "minutes_since_arrival": 128,
+      "vitals": {
+        "hr": 112,
+        "bp": "98/58",
+        "rr": 28,
+        "spo2": 92,
+        "temp": 36.8,
+        "rhythm": "Sinus tachycardia",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 57,
+      "max_so_far": 69,
+      "complete": false,
+      "move": {
+        "stage": "Sequence your priorities",
+        "points": 3,
+        "max_points": 3,
+        "items": [
+          {
+            "label": "Your order: Oxygen / NIV > Vasopressor or inotrope > Urgent echo > Balloon pump bridge > Urgent surgical referral",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "Your priority order matches the ideal sequence. Ideal order: Oxygen / NIV > Vasopressor or inotrope > Urgent echo > Balloon pump bridge > Urgent surgical referral.",
+            "ideal_better": null,
+            "citations": [
+              "Valvular 1 lecture, p.4"
+            ],
+            "missed": false
+          }
+        ],
+        "consequence": null,
+        "justification_feedback": null
+      },
+      "stage": {
+        "stage_id": "discharge",
+        "title": "Discharge planning",
+        "kind": "multi",
+        "phase": "Ward, discharge",
+        "narrative": "Discharge echo shows LVEF 40%. Which items belong in the discharge plan? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": "Which lecture principle applies here?",
+        "prompt": "Select everything that belongs in the discharge plan.",
+        "options": [
+          {
+            "id": "dc_sglt2",
+            "label": "SGLT2 inhibitor (dapagliflozin/empagliflozin)"
+          },
+          {
+            "id": "dc_lifestyle",
+            "label": "Smoking cessation, cardiac rehabilitation and diabetes/BP control"
+          },
+          {
+            "id": "dc_hfmref",
+            "label": "Record the diagnosis as heart failure with mildly reduced EF (HFmrEF)"
+          },
+          {
+            "id": "dc_dapt",
+            "label": "Aspirin + P2Y12 inhibitor (DAPT) for 12 months"
+          },
+          {
+            "id": "dc_nsaid",
+            "label": "Ibuprofen as needed for pain"
+          },
+          {
+            "id": "dc_stop_dapt",
+            "label": "Stop the P2Y12 inhibitor at 1 month"
+          },
+          {
+            "id": "dc_icd",
+            "label": "ICD before discharge"
+          },
+          {
+            "id": "dc_mra",
+            "label": "Mineralocorticoid receptor antagonist (spironolactone/eplerenone)"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    },
+    "request": {
+      "selected": [
+        "r_o2",
+        "r_nor",
+        "r_echo",
+        "r_iabp",
+        "r_surg"
+      ]
+    }
+  },
+  "submit_final_teaching": {
+    "status": 200,
+    "body": {
+      "session_id": "d8e1e390bb864553b3905fe499329818",
+      "mode": "teaching",
+      "level": "easy",
+      "clock": "05:08",
+      "minutes_since_arrival": 128,
+      "vitals": {
+        "hr": 112,
+        "bp": "98/58",
+        "rr": 28,
+        "spo2": 92,
+        "temp": 36.8,
+        "rhythm": "Sinus tachycardia",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": 69,
+      "max_so_far": 69,
+      "complete": true,
+      "move": {
+        "stage": "Discharge planning",
+        "points": 12,
+        "max_points": 12,
+        "items": [
+          {
+            "label": "Aspirin + P2Y12 inhibitor (DAPT) for 12 months",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "DAPT (aspirin + P2Y12 inhibitor) is continued for 12 months after ACS.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.12"
+            ],
+            "missed": false
+          },
+          {
+            "label": "Mineralocorticoid receptor antagonist (spironolactone/eplerenone)",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "MRAs are recommended in HFrEF on top of an ACE inhibitor and beta-blocker, and in ACS when EF is 40% or less. Heart failure terms follow ESC 2026: HFrEF is LVEF below 50% (there is no HFmrEF category); the lecture lists HFmrEF as 41-49%. LVEF 40% is HFrEF under both.",
+            "ideal_better": null,
+            "citations": [
+              "Heart Failure lecture, p.3"
+            ],
+            "missed": false
+          },
+          {
+            "label": "SGLT2 inhibitor (dapagliflozin/empagliflozin)",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "SGLT2 inhibitors are recommended in HFrEF. Heart failure terms follow ESC 2026: HFrEF is LVEF below 50% (there is no HFmrEF category); the lecture lists HFmrEF as 41-49%. LVEF 40% is HFrEF under both.",
+            "ideal_better": null,
+            "citations": [
+              "Heart Failure lecture, p.7"
+            ],
+            "missed": false
+          },
+          {
+            "label": "Smoking cessation, cardiac rehabilitation and diabetes/BP control",
+            "grade": "Ideal",
+            "points": 3,
+            "feedback": "Smoking cessation is potentially the most effective preventive measure; structured cardiac rehabilitation, HbA1c below 7% and BP control complete secondary prevention.",
+            "ideal_better": null,
+            "citations": [
+              "IHD lecture, p.18"
+            ],
+            "missed": false
+          }
+        ],
+        "consequence": null,
+        "justification_feedback": null
+      },
+      "stage": null,
+      "review": {
+        "final_score": 69,
+        "maximum": 69,
+        "percent": 100,
+        "justification_score": 2,
+        "justification_max": 2,
+        "outcome": "Inferior STEMI reperfused by primary PCI. VF after reperfusion required 1 shock(s). Day-3 papillary muscle rupture with acute MR was managed.",
+        "moves": [
+          {
+            "stage": "First contact: assessment",
+            "your_choices": [
+              {
+                "label": "Troponin",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Confirms myocardial necrosis (rise of cardiac biomarkers is required for the diagnosis of MI), but with ST elevation you do not wait for it.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.17"
+                ],
+                "missed": false
+              },
+              {
+                "label": "12-lead ECG",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "ACS is diagnosed from prolonged angina + ECG + troponin; the ECG must be done within 10 minutes of first contact and here shows an inferior STEMI.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.4"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Focused pain history (onset, character, radiation)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "A careful history is the cornerstone of diagnosing chest pain: here the pain is typical of ischaemia (pressing, built up over minutes, no back pain).",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.13"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Continuous cardiac monitoring (defibrillator at bedside)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Early arrhythmias, including VT/VF, are complications of STEMI, so continuous rhythm monitoring is essential.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.13"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "12-lead ECG",
+              "Focused pain history (onset, character, radiation)",
+              "Troponin",
+              "Continuous cardiac monitoring (defibrillator at bedside)"
+            ],
+            "points": 12,
+            "max_points": 12,
+            "consequence": null,
+            "justification": null
+          },
+          {
+            "stage": "Adjunctive therapy while reperfusion is arranged",
+            "your_choices": [
+              {
+                "label": "Aspirin 300 mg loading dose",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "DAPT starts with an aspirin loading dose of 150-300 mg.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.12"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Clopidogrel 600 mg loading dose",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Clopidogrel 600 mg or ticagrelor 180 mg is the P2Y12 loading partner of aspirin. With fibrinolysis, clopidogrel is the partner.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.12"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Unfractionated heparin 70-100 IU/kg IV bolus",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "A parenteral anticoagulant is part of STEMI adjunctive therapy: UFH 70-100 IU/kg IV bolus or enoxaparin 0.5 mg/kg IV.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.12"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "Aspirin 300 mg loading dose",
+              "Clopidogrel 600 mg loading dose or Ticagrelor 180 mg loading dose",
+              "Unfractionated heparin 70-100 IU/kg IV bolus or Enoxaparin 0.5 mg/kg IV bolus"
+            ],
+            "points": 9,
+            "max_points": 9,
+            "consequence": null,
+            "justification": null
+          },
+          {
+            "stage": "Reperfusion strategy",
+            "your_choices": [
+              {
+                "label": "Primary PCI (activate the cath lab / arrange transfer)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Primary PCI is the preferred reperfusion when it can be done in under 120 minutes.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.16"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "Primary PCI (activate the cath lab / arrange transfer)"
+            ],
+            "points": 3,
+            "max_points": 3,
+            "consequence": null,
+            "justification": {
+              "text": "Primary PCI is available on site within 120 minutes, so it beats lysis.",
+              "score": 2,
+              "comment": "Good reasoning."
+            }
+          },
+          {
+            "stage": "Complication: ventricular fibrillation",
+            "your_choices": [
+              {
+                "label": "CPR and immediate defibrillation",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "VF means no cardiac output: emergency CPR and defibrillation are mandatory. Ischaemia and electrolytes are corrected afterwards.",
+                "ideal_better": null,
+                "citations": [
+                  "Arrhythmia lecture, p.24"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "CPR and immediate defibrillation"
+            ],
+            "points": 3,
+            "max_points": 3,
+            "consequence": null,
+            "justification": null
+          },
+          {
+            "stage": "After reperfusion: in-hospital care",
+            "your_choices": [
+              {
+                "label": "Oral beta-blocker",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Beta-blockers are given in all ACS patients, especially if LVEF is below 40%.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.18"
+                ],
+                "missed": false
+              },
+              {
+                "label": "High-intensity statin (target LDL below 55 mg/dl)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "High-intensity statin therapy to reach LDL below 55 mg/dl is part of ACS therapy.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.18"
+                ],
+                "missed": false
+              },
+              {
+                "label": "ACE inhibitor (or ARB)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "ACEI/ARB is indicated in ACS with heart failure, EF 40% or less, diabetes or hypertension; this patient is diabetic and hypertensive.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.18"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Echocardiography to assess LV function",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Echo assesses wall motion and LV systolic function, which guides therapy.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.15"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "Oral beta-blocker",
+              "High-intensity statin (target LDL below 55 mg/dl)",
+              "ACE inhibitor (or ARB)",
+              "Echocardiography to assess LV function"
+            ],
+            "points": 12,
+            "max_points": 12,
+            "consequence": null,
+            "justification": null
+          },
+          {
+            "stage": "Day 3: sudden deterioration",
+            "your_choices": [
+              {
+                "label": "Urgent bedside echo",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Urgent echo is recommended in cardiogenic shock; it identifies the mechanical cause.",
+                "ideal_better": null,
+                "citations": [
+                  "Heart Failure lecture, p.10"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Oxygen / non-invasive ventilation",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Oxygen or ventilatory support is indicated in acute HF with SpO2 below 90%.",
+                "ideal_better": null,
+                "citations": [
+                  "Heart Failure lecture, p.11"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Noradrenaline (vasopressor)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "In cardiogenic shock a vasopressor (norepinephrine preferably) or an inotrope supports the pressure.",
+                "ideal_better": null,
+                "citations": [
+                  "Heart Failure lecture, p.11"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Intra-aortic balloon pump as a bridge",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Short-term mechanical circulatory support is a bridge to definitive surgery in cardiogenic shock.",
+                "ideal_better": null,
+                "citations": [
+                  "Heart Failure lecture, p.12"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Urgent cardiothoracic surgery referral (mitral valve repair/replacement)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Acute severe MR from papillary muscle rupture needs urgent surgery before irreversible LV dysfunction; repair is usually preferred.",
+                "ideal_better": null,
+                "citations": [
+                  "Valvular 1 lecture, p.5"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "Urgent bedside echo",
+              "Oxygen / non-invasive ventilation",
+              "Noradrenaline (vasopressor) or Dobutamine (inotrope)",
+              "Intra-aortic balloon pump as a bridge",
+              "Urgent cardiothoracic surgery referral (mitral valve repair/replacement)"
+            ],
+            "points": 15,
+            "max_points": 15,
+            "consequence": null,
+            "justification": null
+          },
+          {
+            "stage": "Sequence your priorities",
+            "your_choices": [
+              {
+                "label": "Your order: Oxygen / NIV > Vasopressor or inotrope > Urgent echo > Balloon pump bridge > Urgent surgical referral",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Your priority order matches the ideal sequence. Ideal order: Oxygen / NIV > Vasopressor or inotrope > Urgent echo > Balloon pump bridge > Urgent surgical referral.",
+                "ideal_better": null,
+                "citations": [
+                  "Valvular 1 lecture, p.4"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "1. Oxygen / NIV",
+              "2. Vasopressor or inotrope",
+              "3. Urgent echo",
+              "4. Balloon pump bridge",
+              "5. Urgent surgical referral"
+            ],
+            "points": 3,
+            "max_points": 3,
+            "consequence": null,
+            "justification": null
+          },
+          {
+            "stage": "Discharge planning",
+            "your_choices": [
+              {
+                "label": "Aspirin + P2Y12 inhibitor (DAPT) for 12 months",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "DAPT (aspirin + P2Y12 inhibitor) is continued for 12 months after ACS.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.12"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Mineralocorticoid receptor antagonist (spironolactone/eplerenone)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "MRAs are recommended in HFrEF on top of an ACE inhibitor and beta-blocker, and in ACS when EF is 40% or less. Heart failure terms follow ESC 2026: HFrEF is LVEF below 50% (there is no HFmrEF category); the lecture lists HFmrEF as 41-49%. LVEF 40% is HFrEF under both.",
+                "ideal_better": null,
+                "citations": [
+                  "Heart Failure lecture, p.3"
+                ],
+                "missed": false
+              },
+              {
+                "label": "SGLT2 inhibitor (dapagliflozin/empagliflozin)",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "SGLT2 inhibitors are recommended in HFrEF. Heart failure terms follow ESC 2026: HFrEF is LVEF below 50% (there is no HFmrEF category); the lecture lists HFmrEF as 41-49%. LVEF 40% is HFrEF under both.",
+                "ideal_better": null,
+                "citations": [
+                  "Heart Failure lecture, p.7"
+                ],
+                "missed": false
+              },
+              {
+                "label": "Smoking cessation, cardiac rehabilitation and diabetes/BP control",
+                "grade": "Ideal",
+                "points": 3,
+                "feedback": "Smoking cessation is potentially the most effective preventive measure; structured cardiac rehabilitation, HbA1c below 7% and BP control complete secondary prevention.",
+                "ideal_better": null,
+                "citations": [
+                  "IHD lecture, p.18"
+                ],
+                "missed": false
+              }
+            ],
+            "ideal_path": [
+              "Aspirin + P2Y12 inhibitor (DAPT) for 12 months",
+              "Mineralocorticoid receptor antagonist (spironolactone/eplerenone)",
+              "SGLT2 inhibitor (dapagliflozin/empagliflozin)",
+              "Smoking cessation, cardiac rehabilitation and diabetes/BP control"
+            ],
+            "points": 12,
+            "max_points": 12,
+            "consequence": null,
+            "justification": null
+          }
+        ]
+      }
+    }
+  },
+  "review": {
+    "status": 200,
+    "body": {
+      "final_score": 69,
+      "maximum": 69,
+      "percent": 100,
+      "justification_score": 2,
+      "justification_max": 2,
+      "outcome": "Inferior STEMI reperfused by primary PCI. VF after reperfusion required 1 shock(s). Day-3 papillary muscle rupture with acute MR was managed.",
+      "moves": [
+        {
+          "stage": "First contact: assessment",
+          "your_choices": [
+            {
+              "label": "Troponin",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Confirms myocardial necrosis (rise of cardiac biomarkers is required for the diagnosis of MI), but with ST elevation you do not wait for it.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.17"
+              ],
+              "missed": false
+            },
+            {
+              "label": "12-lead ECG",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "ACS is diagnosed from prolonged angina + ECG + troponin; the ECG must be done within 10 minutes of first contact and here shows an inferior STEMI.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.4"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Focused pain history (onset, character, radiation)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "A careful history is the cornerstone of diagnosing chest pain: here the pain is typical of ischaemia (pressing, built up over minutes, no back pain).",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.13"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Continuous cardiac monitoring (defibrillator at bedside)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Early arrhythmias, including VT/VF, are complications of STEMI, so continuous rhythm monitoring is essential.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.13"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "12-lead ECG",
+            "Focused pain history (onset, character, radiation)",
+            "Troponin",
+            "Continuous cardiac monitoring (defibrillator at bedside)"
+          ],
+          "points": 12,
+          "max_points": 12,
+          "consequence": null,
+          "justification": null
+        },
+        {
+          "stage": "Adjunctive therapy while reperfusion is arranged",
+          "your_choices": [
+            {
+              "label": "Aspirin 300 mg loading dose",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "DAPT starts with an aspirin loading dose of 150-300 mg.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.12"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Clopidogrel 600 mg loading dose",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Clopidogrel 600 mg or ticagrelor 180 mg is the P2Y12 loading partner of aspirin. With fibrinolysis, clopidogrel is the partner.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.12"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Unfractionated heparin 70-100 IU/kg IV bolus",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "A parenteral anticoagulant is part of STEMI adjunctive therapy: UFH 70-100 IU/kg IV bolus or enoxaparin 0.5 mg/kg IV.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.12"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "Aspirin 300 mg loading dose",
+            "Clopidogrel 600 mg loading dose or Ticagrelor 180 mg loading dose",
+            "Unfractionated heparin 70-100 IU/kg IV bolus or Enoxaparin 0.5 mg/kg IV bolus"
+          ],
+          "points": 9,
+          "max_points": 9,
+          "consequence": null,
+          "justification": null
+        },
+        {
+          "stage": "Reperfusion strategy",
+          "your_choices": [
+            {
+              "label": "Primary PCI (activate the cath lab / arrange transfer)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Primary PCI is the preferred reperfusion when it can be done in under 120 minutes.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.16"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "Primary PCI (activate the cath lab / arrange transfer)"
+          ],
+          "points": 3,
+          "max_points": 3,
+          "consequence": null,
+          "justification": {
+            "text": "Primary PCI is available on site within 120 minutes, so it beats lysis.",
+            "score": 2,
+            "comment": "Good reasoning."
+          }
+        },
+        {
+          "stage": "Complication: ventricular fibrillation",
+          "your_choices": [
+            {
+              "label": "CPR and immediate defibrillation",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "VF means no cardiac output: emergency CPR and defibrillation are mandatory. Ischaemia and electrolytes are corrected afterwards.",
+              "ideal_better": null,
+              "citations": [
+                "Arrhythmia lecture, p.24"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "CPR and immediate defibrillation"
+          ],
+          "points": 3,
+          "max_points": 3,
+          "consequence": null,
+          "justification": null
+        },
+        {
+          "stage": "After reperfusion: in-hospital care",
+          "your_choices": [
+            {
+              "label": "Oral beta-blocker",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Beta-blockers are given in all ACS patients, especially if LVEF is below 40%.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.18"
+              ],
+              "missed": false
+            },
+            {
+              "label": "High-intensity statin (target LDL below 55 mg/dl)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "High-intensity statin therapy to reach LDL below 55 mg/dl is part of ACS therapy.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.18"
+              ],
+              "missed": false
+            },
+            {
+              "label": "ACE inhibitor (or ARB)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "ACEI/ARB is indicated in ACS with heart failure, EF 40% or less, diabetes or hypertension; this patient is diabetic and hypertensive.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.18"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Echocardiography to assess LV function",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Echo assesses wall motion and LV systolic function, which guides therapy.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.15"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "Oral beta-blocker",
+            "High-intensity statin (target LDL below 55 mg/dl)",
+            "ACE inhibitor (or ARB)",
+            "Echocardiography to assess LV function"
+          ],
+          "points": 12,
+          "max_points": 12,
+          "consequence": null,
+          "justification": null
+        },
+        {
+          "stage": "Day 3: sudden deterioration",
+          "your_choices": [
+            {
+              "label": "Urgent bedside echo",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Urgent echo is recommended in cardiogenic shock; it identifies the mechanical cause.",
+              "ideal_better": null,
+              "citations": [
+                "Heart Failure lecture, p.10"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Oxygen / non-invasive ventilation",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Oxygen or ventilatory support is indicated in acute HF with SpO2 below 90%.",
+              "ideal_better": null,
+              "citations": [
+                "Heart Failure lecture, p.11"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Noradrenaline (vasopressor)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "In cardiogenic shock a vasopressor (norepinephrine preferably) or an inotrope supports the pressure.",
+              "ideal_better": null,
+              "citations": [
+                "Heart Failure lecture, p.11"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Intra-aortic balloon pump as a bridge",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Short-term mechanical circulatory support is a bridge to definitive surgery in cardiogenic shock.",
+              "ideal_better": null,
+              "citations": [
+                "Heart Failure lecture, p.12"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Urgent cardiothoracic surgery referral (mitral valve repair/replacement)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Acute severe MR from papillary muscle rupture needs urgent surgery before irreversible LV dysfunction; repair is usually preferred.",
+              "ideal_better": null,
+              "citations": [
+                "Valvular 1 lecture, p.5"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "Urgent bedside echo",
+            "Oxygen / non-invasive ventilation",
+            "Noradrenaline (vasopressor) or Dobutamine (inotrope)",
+            "Intra-aortic balloon pump as a bridge",
+            "Urgent cardiothoracic surgery referral (mitral valve repair/replacement)"
+          ],
+          "points": 15,
+          "max_points": 15,
+          "consequence": null,
+          "justification": null
+        },
+        {
+          "stage": "Sequence your priorities",
+          "your_choices": [
+            {
+              "label": "Your order: Oxygen / NIV > Vasopressor or inotrope > Urgent echo > Balloon pump bridge > Urgent surgical referral",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Your priority order matches the ideal sequence. Ideal order: Oxygen / NIV > Vasopressor or inotrope > Urgent echo > Balloon pump bridge > Urgent surgical referral.",
+              "ideal_better": null,
+              "citations": [
+                "Valvular 1 lecture, p.4"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "1. Oxygen / NIV",
+            "2. Vasopressor or inotrope",
+            "3. Urgent echo",
+            "4. Balloon pump bridge",
+            "5. Urgent surgical referral"
+          ],
+          "points": 3,
+          "max_points": 3,
+          "consequence": null,
+          "justification": null
+        },
+        {
+          "stage": "Discharge planning",
+          "your_choices": [
+            {
+              "label": "Aspirin + P2Y12 inhibitor (DAPT) for 12 months",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "DAPT (aspirin + P2Y12 inhibitor) is continued for 12 months after ACS.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.12"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Mineralocorticoid receptor antagonist (spironolactone/eplerenone)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "MRAs are recommended in HFrEF on top of an ACE inhibitor and beta-blocker, and in ACS when EF is 40% or less. Heart failure terms follow ESC 2026: HFrEF is LVEF below 50% (there is no HFmrEF category); the lecture lists HFmrEF as 41-49%. LVEF 40% is HFrEF under both.",
+              "ideal_better": null,
+              "citations": [
+                "Heart Failure lecture, p.3"
+              ],
+              "missed": false
+            },
+            {
+              "label": "SGLT2 inhibitor (dapagliflozin/empagliflozin)",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "SGLT2 inhibitors are recommended in HFrEF. Heart failure terms follow ESC 2026: HFrEF is LVEF below 50% (there is no HFmrEF category); the lecture lists HFmrEF as 41-49%. LVEF 40% is HFrEF under both.",
+              "ideal_better": null,
+              "citations": [
+                "Heart Failure lecture, p.7"
+              ],
+              "missed": false
+            },
+            {
+              "label": "Smoking cessation, cardiac rehabilitation and diabetes/BP control",
+              "grade": "Ideal",
+              "points": 3,
+              "feedback": "Smoking cessation is potentially the most effective preventive measure; structured cardiac rehabilitation, HbA1c below 7% and BP control complete secondary prevention.",
+              "ideal_better": null,
+              "citations": [
+                "IHD lecture, p.18"
+              ],
+              "missed": false
+            }
+          ],
+          "ideal_path": [
+            "Aspirin + P2Y12 inhibitor (DAPT) for 12 months",
+            "Mineralocorticoid receptor antagonist (spironolactone/eplerenone)",
+            "SGLT2 inhibitor (dapagliflozin/empagliflozin)",
+            "Smoking cessation, cardiac rehabilitation and diabetes/BP control"
+          ],
+          "points": 12,
+          "max_points": 12,
+          "consequence": null,
+          "justification": null
+        }
+      ]
+    }
+  },
+  "resume_finished_error": {
+    "status": 400,
+    "body": {
+      "detail": "This case is finished; open its review instead"
+    }
+  },
+  "case_start_exam": {
+    "status": 200,
+    "body": {
+      "session_id": "de080369eb6f4035ab242714a0e35405",
+      "mode": "exam",
+      "level": "medium",
+      "clock": "03:00",
+      "minutes_since_arrival": 0,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": null,
+      "max_so_far": null,
+      "complete": false,
+      "stage": {
+        "stage_id": "triage",
+        "title": "First contact: assessment",
+        "kind": "orders",
+        "phase": "Emergency department, 03:00",
+        "narrative": "03:00. Mr. Adel, 58, diabetic, hypertensive and a 20-a-day smoker, arrives with central crushing chest pain that started 2 hours ago at rest, radiating to the left arm, with sweating. Rest has not relieved it. HR 92 regular, BP 138/86, RR 20, SpO2 96% on room air, afebrile. He is sweaty and anxious; chest clear; heart sounds normal, no murmur. You are in a district hospital: the nearest cath lab is 3 hours away. Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": null,
+        "prompt": "Search for the tests and questions you want, one at a time. Each one costs time and your budget is limited.",
+        "options": [],
+        "budget_total": 8,
+        "budget_left": 8,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    }
+  },
+  "order_exam": {
+    "status": 200,
+    "body": {
+      "session_id": "de080369eb6f4035ab242714a0e35405",
+      "mode": "exam",
+      "level": "medium",
+      "clock": "03:05",
+      "minutes_since_arrival": 5,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": null,
+      "max_so_far": null,
+      "complete": false,
+      "result": "ST elevation in II, III, aVF with reciprocal ST depression in I and aVL: inferior STEMI.",
+      "budget_left": 7,
+      "grading": null
+    }
+  },
+  "submit_exam": {
+    "status": 200,
+    "body": {
+      "session_id": "de080369eb6f4035ab242714a0e35405",
+      "mode": "exam",
+      "level": "medium",
+      "clock": "03:05",
+      "minutes_since_arrival": 5,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": null,
+      "max_so_far": null,
+      "complete": false,
+      "move": {
+        "stage": "First contact: assessment",
+        "recorded": [
+          "12-lead ECG"
+        ],
+        "consequence": null,
+        "note": "Answer recorded. Grades are shown in the final review."
+      },
+      "stage": {
+        "stage_id": "loading",
+        "title": "Adjunctive therapy while reperfusion is arranged",
+        "kind": "multi",
+        "phase": "Emergency department",
+        "narrative": "The ECG shows an inferior STEMI. While you arrange reperfusion, which adjunctive therapy do you give now? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": null,
+        "prompt": "Select everything you give now. Choose carefully: more is not better.",
+        "options": [
+          {
+            "id": "ufh",
+            "label": "Unfractionated heparin 70-100 IU/kg IV bolus"
+          },
+          {
+            "id": "verapamil",
+            "label": "IV verapamil"
+          },
+          {
+            "id": "statin",
+            "label": "High-intensity statin (target LDL below 55 mg/dl)"
+          },
+          {
+            "id": "enoxaparin",
+            "label": "Enoxaparin 0.5 mg/kg IV bolus"
+          },
+          {
+            "id": "aspirin75",
+            "label": "Aspirin 75 mg"
+          },
+          {
+            "id": "nsaid",
+            "label": "Ibuprofen for chest pain"
+          },
+          {
+            "id": "bb_iv",
+            "label": "Start a beta-blocker now"
+          },
+          {
+            "id": "ticagrelor180",
+            "label": "Ticagrelor 180 mg loading dose"
+          },
+          {
+            "id": "acei_now",
+            "label": "Start an ACE inhibitor now"
+          },
+          {
+            "id": "aspirin300",
+            "label": "Aspirin 300 mg loading dose"
+          },
+          {
+            "id": "clopidogrel600",
+            "label": "Clopidogrel 600 mg loading dose"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    }
+  },
+  "resume": {
+    "status": 200,
+    "body": {
+      "session_id": "de080369eb6f4035ab242714a0e35405",
+      "mode": "exam",
+      "level": "medium",
+      "clock": "03:05",
+      "minutes_since_arrival": 5,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": null,
+      "max_so_far": null,
+      "complete": false,
+      "stage": {
+        "stage_id": "loading",
+        "title": "Adjunctive therapy while reperfusion is arranged",
+        "kind": "multi",
+        "phase": "Emergency department",
+        "narrative": "The ECG shows an inferior STEMI. While you arrange reperfusion, which adjunctive therapy do you give now? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": null,
+        "prompt": "Select everything you give now. Choose carefully: more is not better.",
+        "options": [
+          {
+            "id": "ufh",
+            "label": "Unfractionated heparin 70-100 IU/kg IV bolus"
+          },
+          {
+            "id": "verapamil",
+            "label": "IV verapamil"
+          },
+          {
+            "id": "statin",
+            "label": "High-intensity statin (target LDL below 55 mg/dl)"
+          },
+          {
+            "id": "enoxaparin",
+            "label": "Enoxaparin 0.5 mg/kg IV bolus"
+          },
+          {
+            "id": "aspirin75",
+            "label": "Aspirin 75 mg"
+          },
+          {
+            "id": "nsaid",
+            "label": "Ibuprofen for chest pain"
+          },
+          {
+            "id": "bb_iv",
+            "label": "Start a beta-blocker now"
+          },
+          {
+            "id": "ticagrelor180",
+            "label": "Ticagrelor 180 mg loading dose"
+          },
+          {
+            "id": "acei_now",
+            "label": "Start an ACE inhibitor now"
+          },
+          {
+            "id": "aspirin300",
+            "label": "Aspirin 300 mg loading dose"
+          },
+          {
+            "id": "clopidogrel600",
+            "label": "Clopidogrel 600 mg loading dose"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    }
+  },
+  "get_case": {
+    "status": 200,
+    "body": {
+      "session_id": "de080369eb6f4035ab242714a0e35405",
+      "mode": "exam",
+      "level": "medium",
+      "clock": "03:05",
+      "minutes_since_arrival": 5,
+      "vitals": {
+        "hr": 92,
+        "bp": "138/86",
+        "rr": 20,
+        "spo2": 96,
+        "temp": 36.8,
+        "rhythm": "Sinus",
+        "trend": {
+          "hr": "steady",
+          "sys": "steady",
+          "rr": "steady",
+          "spo2": "steady"
+        }
+      },
+      "score": null,
+      "max_so_far": null,
+      "complete": false,
+      "stage": {
+        "stage_id": "loading",
+        "title": "Adjunctive therapy while reperfusion is arranged",
+        "kind": "multi",
+        "phase": "Emergency department",
+        "narrative": "The ECG shows an inferior STEMI. While you arrange reperfusion, which adjunctive therapy do you give now? Take a moment to think carefully about the most important next step before you act in this situation.",
+        "hint": null,
+        "prompt": "Select everything you give now. Choose carefully: more is not better.",
+        "options": [
+          {
+            "id": "ufh",
+            "label": "Unfractionated heparin 70-100 IU/kg IV bolus"
+          },
+          {
+            "id": "verapamil",
+            "label": "IV verapamil"
+          },
+          {
+            "id": "statin",
+            "label": "High-intensity statin (target LDL below 55 mg/dl)"
+          },
+          {
+            "id": "enoxaparin",
+            "label": "Enoxaparin 0.5 mg/kg IV bolus"
+          },
+          {
+            "id": "aspirin75",
+            "label": "Aspirin 75 mg"
+          },
+          {
+            "id": "nsaid",
+            "label": "Ibuprofen for chest pain"
+          },
+          {
+            "id": "bb_iv",
+            "label": "Start a beta-blocker now"
+          },
+          {
+            "id": "ticagrelor180",
+            "label": "Ticagrelor 180 mg loading dose"
+          },
+          {
+            "id": "acei_now",
+            "label": "Start an ACE inhibitor now"
+          },
+          {
+            "id": "aspirin300",
+            "label": "Aspirin 300 mg loading dose"
+          },
+          {
+            "id": "clopidogrel600",
+            "label": "Clopidogrel 600 mg loading dose"
+          }
+        ],
+        "budget_total": null,
+        "budget_left": null,
+        "min_select": 1,
+        "max_select": null,
+        "justification_prompt": null,
+        "llm_used": true
+      },
+      "review": null
+    }
+  },
+  "review_not_ready": {
+    "status": 400,
+    "body": {
+      "detail": "The review is available when the case is complete"
+    }
+  },
+  "other_users_session": {
+    "status": 404,
+    "body": {
+      "detail": "Session not found"
+    }
+  },
+  "me_sessions": {
+    "status": 200,
+    "body": {
+      "in_progress": [
+        {
+          "kind": "case",
+          "id": "de080369eb6f4035ab242714a0e35405",
+          "status": "in_progress",
+          "mode": "exam",
+          "level": "medium",
+          "score": null,
+          "max_score": null,
+          "progress": "Adjunctive therapy while reperfusion is arranged",
+          "started_at": "2026-12-05T13:21:31.155822Z",
+          "finished_at": null
+        }
+      ],
+      "finished": [
+        {
+          "kind": "case",
+          "id": "d8e1e390bb864553b3905fe499329818",
+          "status": "finished",
+          "mode": "teaching",
+          "level": "easy",
+          "score": 69,
+          "max_score": 69,
+          "progress": "Finished",
+          "started_at": "2026-12-05T13:21:30.597776Z",
+          "finished_at": "2026-12-05T13:21:31.098779Z"
+        },
+        {
+          "kind": "placement",
+          "id": "57fb329bcb3a4f8c860cd6df2810df7b",
+          "status": "finished",
+          "mode": null,
+          "level": "easy",
+          "score": 33,
+          "max_score": null,
+          "progress": "Finished",
+          "started_at": "2026-12-05T13:21:30.295284Z",
+          "finished_at": "2026-12-05T13:21:30.564972Z"
+        }
+      ]
+    }
+  },
+  "me_history": {
+    "status": 200,
+    "body": {
+      "placements": [
+        {
+          "id": "57fb329bcb3a4f8c860cd6df2810df7b",
+          "level": "easy",
+          "score_percent": 33,
+          "weak_topics": [
+            "CHD",
+            "Arrhythmia",
+            "Aorta",
+            "Heart Failure",
+            "Hypertension"
+          ],
+          "finished_at": "2026-12-05T13:21:30.564972Z"
+        }
+      ],
+      "cases": [
+        {
+          "id": "d8e1e390bb864553b3905fe499329818",
+          "mode": "teaching",
+          "level": "easy",
+          "score": 69,
+          "max_score": 69,
+          "percent": 100,
+          "outcome": "Inferior STEMI reperfused by primary PCI. VF after reperfusion required 1 shock(s). Day-3 papillary muscle rupture with acute MR was managed.",
+          "started_at": "2026-12-05T13:21:30.597776Z",
+          "finished_at": "2026-12-05T13:21:31.098779Z"
+        }
+      ]
+    }
+  }
+}
