@@ -4,3 +4,8 @@ data/chroma/
 __pycache__/
 *.pyc
 .pytest_cache/
+data/app.db
+*.db
+*.sqlite3
+.venv*/
+node_modules/
