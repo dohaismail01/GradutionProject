@@ -1,4 +1,6 @@
-"""Build (or rebuild) the ChromaDB knowledge base from data/lectures.   python -m scripts.ingest [--rebuild]"""
+"""Re-extract data/lectures into data/kb (chunks.json + MiniLM vectors).   python -m scripts.ingest [--rebuild]
+
+Run it after adding or changing a lecture PDF, then commit data/kb. Needs requirements-dev.txt (PyMuPDF)."""
 import sys
 
 from app.rag import KnowledgeBase

@@ -1,0 +1,4 @@
+# Local development: runtime dependencies + tests + PDF extraction (python -m scripts.ingest).
+-r requirements.txt
+pytest>=8.0
+pymupdf>=1.24

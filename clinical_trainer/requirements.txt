@@ -1,12 +1,15 @@
+# Runtime dependencies (this is what Vercel installs: keep it lean, the function limit is 500 MB).
+# Tools for tests and re-extracting the lecture PDFs are in requirements-dev.txt.
 pydantic-ai-slim[openai]>=2.0
 pydantic-graph>=2.0
-chromadb>=1.0
 fastapi>=0.110
 uvicorn>=0.30
-pymupdf>=1.24
 python-dotenv>=1.0
-pytest>=8.0
 httpx>=0.27
+# lecture search: MiniLM embeddings run with onnxruntime, searched in memory with numpy
+numpy>=1.26
+onnxruntime>=1.17
+tokenizers>=0.15
 # backend
 sqlalchemy>=2.0
 alembic>=1.13

@@ -16,8 +16,16 @@ def _bool(name: str, default: str = "0") -> bool:
 
 
 def _db_url() -> str:
-    """DATABASE_URL from .env; a relative SQLite path is taken from the project folder, not the current directory."""
-    url = os.getenv("DATABASE_URL") or "sqlite:///data/app.db"
+    """DATABASE_URL from .env; a relative SQLite path is taken from the project folder, not the current directory.
+
+    On Vercel the project folder is read-only, so without DATABASE_URL a throwaway SQLite file in /tmp is used: it is
+    wiped whenever the function restarts and is not shared between instances. Set DATABASE_URL to a PostgreSQL
+    database there to keep accounts and progress."""
+    url = os.getenv("DATABASE_URL")
+    if not url and os.getenv("VERCEL"):
+        log.warning("DATABASE_URL is not set: using a temporary SQLite file in /tmp (data will not persist).")
+        return "sqlite:////tmp/app.db"
+    url = url or "sqlite:///data/app.db"
     prefix = "sqlite:///"
     if url.startswith(prefix) and url != "sqlite:///:memory:":
         path = url[len(prefix):]

@@ -5,27 +5,31 @@ built from the 12 faculty lectures. Matches the two diagrams: placement test -> 
 clinical state -> completion, and the "Clinical Case Agent" loop (retrieve -> next path -> update state -> next scenario + MCQ).
 
 ## Stack (as in the task table)
-PydanticAI (agent) · pydantic-graph (progression loop) · Pydantic (state, structured outputs) · ChromaDB (RAG) ·
+PydanticAI (agent) · pydantic-graph (progression loop) · Pydantic (state, structured outputs) · MiniLM embeddings + in-memory search (RAG) ·
 OpenRouter (free DeepSeek model by default, with an automatic free fallback) · FastAPI (API).
 
 ## Quick start
 ```bash
 cd clinical_trainer
 python3 -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt                        # runtime packages + pytest + PyMuPDF
 cp .env.example .env                                       # then put your OPENROUTER_API_KEY in .env
-python -m scripts.ingest                                   # index the 12 lectures into ChromaDB (first run downloads an ~80 MB embedding model)
+python -m scripts.ingest                                   # only after changing data/lectures: re-extracts them into data/kb (commit it)
 python -m pytest -q                                        # 35 tests, fully offline (mock LLM)
 python -m app.cli --placement --mode teaching              # play in the terminal: placement test, then the case
 python -m app.cli --level hard --mode exam                 # skip placement, pick a level
 uvicorn app.api:app --reload                               # API + docs at http://127.0.0.1:8000/docs
 ```
-Switching `EMBEDDER` (default / hash) is safe: each embedder uses its own collection.
+Switching `EMBEDDER` (default / hash) is safe: each embedder has its own vectors.
+
+The lecture index is committed in `data/kb/` (`chunks.json` = 354 text chunks, `vectors_default.npz` = their MiniLM
+vectors), so running the app needs neither PyMuPDF nor a vector database. The MiniLM model itself (~80 MB) is downloaded
+on first use and cached (`~/.cache/chroma/onnx_models`, or `/tmp` where that is not writable).
 
 ## How it maps to your diagrams
 | Diagram box | Code |
 |---|---|
-| 12 lectures -> RAG | `app/rag.py` (PyMuPDF -> chunks -> ChromaDB, metadata = lecture + page) |
+| 12 lectures -> RAG | `app/rag.py` (PyMuPDF -> chunks -> MiniLM vectors -> in-memory cosine search, metadata = lecture + page) |
 | AI Agent | `app/llm.py` (3 PydanticAI agents, one model) |
 | Placement Test -> Student Level | `app/placement.py` |
 | Personalised initial scenario / MCQ / scenarios A,B,C / Update Clinical State / Case completed? | `app/case_data.py` (blueprint) + `app/engine.py` (rules) |
@@ -99,7 +103,7 @@ Double-click **`Run Backend.bat`**. The first run creates `.venv` and installs p
 ## Manual setup
 ```bash
 python -m venv .venv && .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt                       # requirements.txt alone is enough to run the API
 python -m scripts.fix_blocked_pyd                         # Windows only: see "Windows note" below
 copy .env.example .env                                    # macOS/Linux: cp .env.example .env
 alembic upgrade head                                      # create / update the database (also done at startup)
@@ -115,13 +119,27 @@ python -m pytest -q                                       # 49 tests, fully offl
 | `OPENROUTER_API_KEY` | | needed only when `FAKE_LLM=0` |
 | `MODEL_ID` | `deepseek/deepseek-v4-flash-0731:free` | main model (free). The paid demo model `deepseek/deepseek-v4.1-flash` is a commented line in `.env.example` |
 | `FALLBACK_MODEL_ID` | `openrouter/free` | used automatically if `MODEL_ID` fails |
-| `DATABASE_URL` | `sqlite:///data/app.db` | relative SQLite paths are taken from the project folder. PostgreSQL: `postgresql+psycopg://user:pass@host:5432/db` (and `pip install "psycopg[binary]"`) |
+| `DATABASE_URL` | `sqlite:///data/app.db` (on Vercel: a temporary `/tmp` file) | relative SQLite paths are taken from the project folder. PostgreSQL: `postgresql+psycopg://user:pass@host:5432/db` (and `pip install "psycopg[binary]"`) |
 | `DB_AUTO_MIGRATE` | `1` | run `alembic upgrade head` when the API starts |
 | `APP_ENV` | `development` | `production` makes the cookie `Secure` and requires `JWT_SECRET` |
 | `JWT_SECRET` | random per run in development | long random string. Without it, everyone is logged out when the server restarts |
 | `JWT_DAYS` | `7` | how long a login lasts |
+| `KB_DIR` | `data/kb` | folder with the lecture index (`chunks.json` + vectors) |
+| `MODEL_CACHE_DIR` | `~/.cache/chroma/onnx_models/all-MiniLM-L6-v2` | where the MiniLM model is downloaded |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3000` | frontend dev servers allowed to send the cookie |
 | `LOGIN_MAX_FAILURES` / `LOGIN_WINDOW_SECONDS` | `5` / `900` | login rate limit per IP + email |
+
+## Deploying on Vercel
+`vercel.json` (repo root) deploys this folder as the `clinical_trainer` service, served under `/api`, next to the frontend.
+Vercel installs `requirements.txt` only, which must stay under the 500 MB function limit: keep test and build tools in
+`requirements-dev.txt`. The deployment is read-only except `/tmp`. Environment variables to set in the Vercel project:
+
+| Key | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `JWT_SECRET` | a long random string (required in production; logins break across instances without it) |
+| `OPENROUTER_API_KEY` | your key (or `FAKE_LLM=1` for a free demo) |
+| `DATABASE_URL` | a PostgreSQL URL, and uncomment `psycopg[binary]` in `requirements.txt`. Without it, a temporary SQLite file in `/tmp` is used: accounts and progress are lost whenever the function restarts |
 
 ## Database
 SQLAlchemy 2 models are in `app/backend/db.py`. Alembic migrations are in `alembic/versions/`. They work on SQLite and PostgreSQL (JSON columns become JSONB on PostgreSQL).

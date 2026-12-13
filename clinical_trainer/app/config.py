@@ -22,7 +22,7 @@ class Settings:
     fallback_model_id: str = field(default_factory=lambda: os.getenv("FALLBACK_MODEL_ID", "openrouter/free"))
     output_mode: str = field(default_factory=lambda: os.getenv("OUTPUT_MODE", "prompted"))  # prompted | tool
     embedder: str = field(default_factory=lambda: os.getenv("EMBEDDER", "default"))  # default | hash
-    chroma_dir: Path = field(default_factory=lambda: ROOT / os.getenv("CHROMA_DIR", "data/chroma"))
+    kb_dir: Path = field(default_factory=lambda: ROOT / os.getenv("KB_DIR", "data/kb"))  # chunks.json + vectors
     lectures_dir: Path = ROOT / "data" / "lectures"
     case_dir: Path = ROOT / "data" / "case"
     placement_questions: int = 10

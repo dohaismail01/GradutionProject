@@ -31,7 +31,7 @@ def main() -> None:
     url = f"sqlite:///{(tmp / 'ex.db').as_posix()}"
     upgrade_head(url)
     sf = make_session_factory(make_engine(url))
-    kb = KnowledgeBase(tmp / "chroma", HashEmbedding())
+    kb = KnowledgeBase(tmp / "kb", HashEmbedding())
     kb.ingest()
     svc = TrainerService(kb, build_backend_llm(sf, fake=True), store=SqlStore(sf))
     c = TestClient(create_backend_app(svc, sf, BackendSettings(auto_migrate=False, fake_llm=True)))
