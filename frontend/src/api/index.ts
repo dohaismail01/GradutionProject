@@ -46,7 +46,10 @@ export class ApiError extends Error {
   }
 }
 
-export const API_URL = "http://localhost:8000";
+// Same-origin "/api" in production builds (Vercel routes /api/* to the backend service).
+// In `npm run dev` it defaults to the local backend; override with VITE_API_URL (e.g. "/api" under `vercel dev`).
+export const API_URL: string =
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "/api");
 
 /** fetch wrapper: sends the login cookie, parses JSON, throws ApiError on 4xx/5xx. */
 export async function api<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<T> {
