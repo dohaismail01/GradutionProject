@@ -147,6 +147,7 @@ def new_case(
     mode: str = "teaching",
     *,
     hidden_stroke: bool | None = None,
+    lysis_fails: bool = False,
     weak_topics: list[str] | None = None,
     session_id: str | None = None,
     rng=None,
@@ -164,6 +165,10 @@ def new_case(
         "setting": setting,
         "hidden_stroke": bool(hidden_stroke) if level == "medium" else False,
         "stroke_known": False,
+        # failed fibrinolysis (ST resolution below 50% at 90 min) -> rescue PCI branch. Off unless asked for:
+        # how often a variant should fail is for Dr. Mohamed to set.
+        "lysis_failed": bool(lysis_fails) if level == "medium" else False,
+        "after_lysis": None,
         "dissection_suspected": False,
         "dissection_confirmed": False,
         "tamponade_trigger": False,
@@ -209,6 +214,28 @@ def _ideal_slots(stage: Stage, state: CaseState) -> list[list[Option]]:
     return slots
 
 
+def _stage_ideal(stage: Stage, state: CaseState) -> tuple[list[list[str]], list[str], int]:
+    """Ideal slots, ideal labels and the full maximum of a stage under the current state."""
+    if stage.kind in ("orders", "multi"):
+        slots = _ideal_slots(stage, state)
+        return (
+            [[o.id for o in s] for s in slots],
+            [" or ".join(o.label for o in s) for s in slots],
+            POINTS["ideal"] * len(slots),
+        )
+    if stage.kind == "rank":
+        lab = {o.id: o.label for o in stage.options}
+        return [], [f"{i + 1}. {lab[x]}" for i, x in enumerate(stage.rank_ideal)], POINTS["ideal"]
+    if stage.kind == "single":
+        ideal = [o for o in available_options(stage, state) if resolve_outcome(o, state).grade == "ideal"]
+        return [], ([" or ".join(o.label for o in ideal)] if ideal else []), (POINTS["ideal"] if ideal else 0)
+    return [], [], 0
+
+
+def _played(state: CaseState, stage_id: str) -> bool:
+    return any(m.stage_id == stage_id and m.role != "forfeited" for m in state.history)
+
+
 def enter_stage(state: CaseState, case: CaseSpec) -> None:
     stage = case.stages[state.stage_id]
     if stage.on_enter is not None:
@@ -217,24 +244,23 @@ def enter_stage(state: CaseState, case: CaseSpec) -> None:
     state.stage_points = 0
     state.stage_clock_start = state.clock_min
     state.narration = {}
-    if stage.kind in ("orders", "multi"):
-        slots = _ideal_slots(stage, state)
-        state.stage_slots = [[o.id for o in s] for s in slots]
-        state.stage_ideal_labels = [" or ".join(o.label for o in s) for s in slots]
-        state.stage_max = POINTS["ideal"] * len(slots)
-    elif stage.kind in ("single", "rank"):
-        ideal = [o for o in available_options(stage, state) if resolve_outcome(o, state).grade == "ideal"]
-        state.stage_slots = []
-        if stage.kind == "rank":
-            lab = {o.id: o.label for o in stage.options}
-            state.stage_ideal_labels = [f"{i + 1}. {lab[x]}" for i, x in enumerate(stage.rank_ideal)]
-            state.stage_max = POINTS["ideal"]
-        else:
-            state.stage_ideal_labels = [" or ".join(o.label for o in ideal)] if ideal else []
-            state.stage_max = POINTS["ideal"] if ideal else 0
-    else:
-        state.stage_slots, state.stage_ideal_labels, state.stage_max = [], [], 0
+    slots, labels, full_max = _stage_ideal(stage, state)
+    state.stage_slots, state.stage_ideal_labels = slots, labels
+    # A decision point counts once: coming back after a wrong choice adds no second maximum.
+    # A rescue stage (caused by the student's own harmful choice) adds nothing to the maximum.
+    state.stage_retry = _played(state, stage.id)
+    state.stage_cap = full_max
+    state.stage_max = 0 if (state.stage_retry or stage.role == "rescue") else full_max
     state.max_so_far += state.stage_max
+
+
+def _note_flag_causes(state: CaseState, stage: Stage, label: str, grade: str, flags: dict[str, Any]) -> None:
+    """Remember which harmful choice first set a flag, so a rescue stage can name its cause."""
+    if grade != "harmful":
+        return
+    for k, v in flags.items():
+        if v and k not in state.flag_causes:
+            state.flag_causes[k] = f"{stage.title}: {label}"
 
 
 # =========================================================================== views
@@ -300,6 +326,7 @@ def place_order(state: CaseState, case: CaseSpec, option_id: str) -> tuple[Grade
         raise EngineError("Order budget for this stage is used up")
     out = resolve_outcome(opt, state)
     clock_before = state.clock_min
+    _note_flag_causes(state, stage, opt.label, out.grade, out.effects.flags)
     _apply_effects(state, out.effects, clock_before)
     pts = POINTS[out.grade]
     state.score += pts
@@ -398,8 +425,10 @@ def grade_submission(state: CaseState, case: CaseSpec, answer: Answer) -> list[G
             grade, better = "not_useful", None
             fb = f"A second drug from the same class ({opt.group}) adds nothing; one is enough."
             eff = type(eff)()
-        if opt.group:
+        elif opt.group and grade == "ideal":
+            # only a correct pick fills the class; a wrong dose first must not turn the right one into a duplicate
             groups_taken.add(opt.group)
+        _note_flag_causes(state, stage, opt.label, grade, eff.flags)
         _apply_effects(state, eff, clock_before)
         if out.result:
             state.results.append(
@@ -464,15 +493,29 @@ def finish_stage(
         chosen_ids = set(chosen_before)
     else:
         graded = grade_submission(state, case, answer)
+        if state.stage_retry:
+            _mark_delayed(graded)
         items = graded
         chosen_ids = {i.option_id for i in graded}
         state.score += sum(i.points for i in graded)
         state.stage_points += sum(i.points for i in graded)
+    caused_by = _rescue_cause(state, stage)
+    if stage.role == "rescue":
+        removed = _zero_rescue_points(items, caused_by)
+        state.score -= removed
+        state.stage_points -= removed
     missed = _missed_items(state, stage, chosen_ids)
     for m in missed:
         state.score += m.points
         state.stage_points += m.points
     all_items = items + missed
+    # positive points in one decision point never exceed its maximum (extra Acceptable picks cannot push past 100%)
+    capped = 0
+    if stage.role != "rescue":
+        positive = sum(i.points for i in items if i.points > 0)
+        capped = max(0, positive - state.stage_cap)
+        state.score -= capped
+        state.stage_points -= capped
 
     consequence = None
     clock_start = state.stage_clock_start
@@ -497,6 +540,9 @@ def finish_stage(
         ideal_labels=list(state.stage_ideal_labels),
         justification_text=answer.justification,
         consequence=consequence,
+        role=stage.role,
+        capped_points=capped,
+        caused_by=caused_by,
     )
     state.history.append(move)
 
@@ -510,11 +556,75 @@ def finish_stage(
         state.status = "complete"
         state.outcome_summary = outcome_summary(state)
     else:
+        _forfeit_care(state, case, case.stages[nxt])
         state.stage_id = nxt
         enter_stage(state, case)
         if case.stages[nxt].id == "day3":
             state.flags["day"] = 3
     return move, nxt
+
+
+def _mark_delayed(items: list[GradedItem]) -> None:
+    """Back at a decision point after a wrong choice: the right answer now counts as Delayed (+1)."""
+    for it in items:
+        if it.grade == "ideal":
+            it.delayed = True
+            it.grade = "acceptable"
+            it.points = POINTS["acceptable"]
+            it.ideal_better = "Ideal was to choose this the first time; the earlier wrong choice cost the patient time."
+            it.feedback = "Delayed: the right choice, but only after a wrong one at this step. " + it.feedback
+
+
+def _trigger_cause(state: CaseState) -> str | None:
+    """The harmful choice that set the active complication trigger (e.g. ich_trigger, tamponade_trigger)."""
+    for flag, cause in state.flag_causes.items():
+        if flag.endswith("_trigger") and state.flags.get(flag):
+            return cause
+    return None
+
+
+def _rescue_cause(state: CaseState, stage: Stage) -> str | None:
+    return _trigger_cause(state) if stage.role == "rescue" else None
+
+
+def _zero_rescue_points(items: list[GradedItem], caused_by: str | None) -> int:
+    """A complication the student caused earns no points; its correct actions still show as Ideal."""
+    removed = 0
+    why = f" ({caused_by})" if caused_by else ""
+    for it in items:
+        if it.points > 0:
+            removed += it.points
+            it.points = 0
+            it.feedback += f" Well managed, but this complication was caused by an earlier choice{why}, so it earns no points."
+    return removed
+
+
+def _forfeit_care(state: CaseState, case: CaseSpec, nxt: Stage) -> None:
+    """Entering a rescue stage: core stages the patient will never reach keep their maximum, scored 0,
+    and the loss is charged to the harmful choice that caused the detour."""
+    if nxt.role != "rescue":
+        return
+    cause = _trigger_cause(state)
+    for sid in nxt.forfeits:
+        if _played(state, sid):
+            continue
+        st = case.stages[sid]
+        _, labels, full_max = _stage_ideal(st, state)
+        if full_max <= 0:
+            continue
+        why = f"because of {cause}" if cause else "because of an earlier harmful choice"
+        state.history.append(
+            Move(
+                stage_id=st.id, stage_title=st.title, clock_start=state.clock_min, clock_end=state.clock_min,
+                items=[GradedItem(
+                    option_id=st.id, label=st.title, grade="harmful", points=0, kind="forfeited",
+                    feedback=f"The patient never reached this care {why}; its {full_max} marks are lost.",
+                    anchor=st.options[0].anchor if st.options else "",
+                )],
+                points=0, max_points=full_max, ideal_labels=labels, role="forfeited", caused_by=cause,
+            )
+        )
+        state.max_so_far += full_max
 
 
 # =========================================================================== outcome
@@ -539,9 +649,17 @@ def outcome_summary(state: CaseState) -> str:
         elif f.get("reperfused"):
             how = "primary PCI" if f["reperfused"] == "pci" else "fibrinolysis"
             bits.append(f"Inferior STEMI reperfused by {how}" + (" (late: larger infarct)." if f.get("late_reperf") else "."))
+            after = {
+                "angio": "Transferred after fibrinolysis for angiography and PCI of the culprit artery within 24 hours.",
+                "rescue": "Fibrinolysis failed; rescue PCI opened the artery.",
+                "none": "No angiography after fibrinolysis: re-infarction followed.",
+                "relysis": "Fibrinolysis was repeated instead of PCI.",
+            }.get(f.get("after_lysis") or "")
+            if after:
+                bits.append(after)
         if f.get("shocks"):
             bits.append(f"VF after reperfusion required {f['shocks']} shock(s).")
-        if f.get("day") == 3 or f.get("day3_trigger"):
+        if _played(state, "day3"):  # only events that actually happened
             bits.append("Day-3 papillary muscle rupture with acute MR was managed.")
     return " ".join(bits) or "Case completed."
 
@@ -555,13 +673,17 @@ def final_review(state: CaseState) -> dict[str, Any]:
                 "stage": m.stage_title,
                 "your_choices": [
                     {"label": i.label, "grade": GRADE_LABEL[i.grade], "points": i.points, "feedback": i.feedback,
-                     "ideal_better": i.ideal_better, "citations": i.citations, "missed": i.kind == "missed"}
+                     "ideal_better": i.ideal_better, "citations": i.citations, "missed": i.kind == "missed",
+                     "forfeited": i.kind == "forfeited", "delayed": i.delayed}
                     for i in m.items
                 ],
                 "ideal_path": m.ideal_labels,
                 "points": m.points,
                 "max_points": m.max_points,
                 "consequence": m.consequence,
+                "role": m.role,
+                "capped_points": m.capped_points,
+                "caused_by": m.caused_by,
                 "justification": {
                     "text": m.justification_text, "score": m.justification_score, "comment": m.justification_comment
                 } if m.justification_text else None,

@@ -79,6 +79,19 @@ and need confirming before release:
 - `day3/d3_bb`, `d3_cath`
 Also his call: MRA at discharge is graded Ideal (LVEF 40%, lecture: MRA when EF <= 40%); "late reperfusion" = more than 60 min from arrival to the start of reperfusion.
 
+Added from the clinical audit (ESC 2023 ACS over the lecture, so he must approve):
+- `loading/clopidogrel300` and the lysis-path doses: with fibrinolysis clopidogrel 300 mg (600 mg = Not useful), UFH 60 IU/kg (max 4000 IU)
+  then 12 IU/kg/h, enoxaparin 30 mg IV then 1 mg/kg SC every 12 h (ESC 2023 Suppl. Table S10). The lecture lists only the PCI doses.
+- `post_lysis` stage: transfer for angiography 2-24 h after successful lysis, rescue PCI after failed lysis. The failed-lysis branch is
+  off unless `new_case(..., lysis_fails=True)`: how often a variant should fail is his decision.
+- `discharge_other`: the ICH and dissection paths now end in an unscored discharge step; their discharge plan (drugs, follow-up) still
+  needs to be written by him.
+
+Scoring rules (scoring design doc): each decision point counts once (a right answer after a wrong one = Delayed, +1); positive points
+in a stage are capped at its maximum; rescue stages (`ich`, `tamponade`) earn no positive points and the core care they displace
+(`forfeits`) stays in the maximum, charged to the harmful choice. **Not implemented, still open:** whether a critical safety error
+fails the attempt outright, what costs a teaching life, and the pass mark (Angoff).
+
 ## Not tested here (be aware)
 My sandbox cannot reach OpenRouter or HuggingFace, so **nothing was run against a real LLM**; the 35 tests use a mock model and the offline hash embedder.
 Please check first: (1) the model ids in `.env` still exist on OpenRouter (`openrouter/free` is the fallback), (2) whether the free model

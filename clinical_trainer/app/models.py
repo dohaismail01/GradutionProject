@@ -81,6 +81,15 @@ class Stage(BaseModel):
     justification: Justification | None = None
     routes: list[Route]
     phase: str = ""
+    # Scoring role (scoring design, Prompt 10):
+    #   core         standard care on the ideal path; its maximum always counts
+    #   complication a scripted event the student did not cause (VF, day-3 rupture); scored normally
+    #   rescue       reached only because of the student's own Harmful choice (ICH, tamponade);
+    #                adds nothing to the maximum and earns no positive points
+    role: Literal["core", "complication", "rescue"] = "core"
+    # rescue stages: the core stages the patient never reaches because of the harmful choice.
+    # Their maximum stays in the total and is charged to that choice ("forfeited care").
+    forfeits: list[str] = Field(default_factory=list)
 
 
 class CaseSpec(BaseModel):
@@ -104,6 +113,9 @@ class CaseSpec(BaseModel):
             for o in s.options:
                 if not o.outcomes or o.outcomes[-1].when:
                     raise ValueError(f"{s.id}/{o.id}: last outcome must be an unconditional default")
+            for f in s.forfeits:
+                if f not in ids:
+                    raise ValueError(f"{s.id}: forfeits unknown stage {f}")
             if s.kind == "rank" and sorted(s.rank_ideal) != sorted(o.id for o in s.options):
                 raise ValueError(f"{s.id}: rank_ideal must list every option")
         return self
@@ -145,7 +157,8 @@ class GradedItem(BaseModel):
     ideal_better: str | None = None
     anchor: str = ""
     citations: list[str] = Field(default_factory=list)
-    kind: Literal["chosen", "missed"] = "chosen"
+    kind: Literal["chosen", "missed", "forfeited"] = "chosen"
+    delayed: bool = False  # right answer chosen only after a wrong one at the same decision point
 
 
 class Move(BaseModel):
@@ -161,6 +174,9 @@ class Move(BaseModel):
     justification_score: int | None = None
     justification_comment: str | None = None
     consequence: str | None = None
+    role: Literal["core", "complication", "rescue", "forfeited"] = "core"
+    capped_points: int = 0  # positive points above the stage maximum that were not counted
+    caused_by: str | None = None  # rescue / forfeited: the harmful choice that led here
 
 
 class CaseState(BaseModel):
@@ -185,7 +201,10 @@ class CaseState(BaseModel):
     stage_items: list[GradedItem] = Field(default_factory=list)
     stage_clock_start: int = 0
     stage_points: int = 0
-    stage_max: int = 0
+    stage_max: int = 0  # what this stage adds to the case maximum (0 for a retry or a rescue stage)
+    stage_cap: int = 0  # ceiling on positive points in this decision point
+    stage_retry: bool = False  # the student is back at a decision point after a wrong choice
+    flag_causes: dict[str, str] = Field(default_factory=dict)  # flag -> harmful choice that first set it
     stage_slots: list[list[str]] = Field(default_factory=list)  # ideal "slots" (groups of equivalent ideal ids)
     stage_ideal_labels: list[str] = Field(default_factory=list)
     weak_topics: list[str] = Field(default_factory=list)

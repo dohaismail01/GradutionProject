@@ -107,7 +107,8 @@ def test_reperfusion_grades_by_setting():
 def test_dr_mohamed_decisions():
     dist = start("medium", hidden_stroke=False)
     assert grade_of(dist, "loading", "ticagrelor180") == "not_useful"  # ticagrelor with lysis
-    assert grade_of(dist, "loading", "clopidogrel600") == "ideal"
+    assert grade_of(dist, "loading", "clopidogrel300") == "ideal"  # ESC 2023: 300 mg with fibrinolysis
+    assert grade_of(dist, "loading", "clopidogrel600") == "not_useful"
     easy = start("easy")
     assert grade_of(easy, "discharge", "dc_icd") == "not_useful"  # ICD after early VF in STEMI
     assert grade_of(easy, "discharge", "dc_hfmref") == "not_useful"
@@ -131,7 +132,9 @@ def test_consequences_not_game_over_ich():
     assert move.items[0].grade == "harmful" and "stroke" in move.items[0].feedback.lower()
     assert nxt == "ich" and s.status == "active"  # a complication to manage, not Game Over
     assert s.vitals  # state still consistent
-    engine.finish_stage(s, CASE1, Answer(selected=["ich_stop", "ich_icu"]))
+    _, nxt = engine.finish_stage(s, CASE1, Answer(selected=["ich_stop", "ich_icu"]))
+    assert nxt == "discharge_other"  # every path ends at a discharge step
+    engine.finish_stage(s, CASE1, Answer())
     assert s.status == "complete" and "haemorrhage" in s.outcome_summary
 
 
@@ -144,6 +147,8 @@ def test_hard_trap_route_via_loading():
     v = engine.current_vitals(s)
     assert v["sys"] == 70 and v["hr"] == 128 and v["dia"] == 40
     move, nxt = engine.finish_stage(s, CASE1, Answer(selected=["tp_echo", "tp_surg"]))
+    assert nxt == "discharge_other"
+    _, nxt = engine.finish_stage(s, CASE1, Answer())
     assert nxt is None and s.status == "complete"
     assert "tamponade" in s.outcome_summary
 

@@ -18,6 +18,10 @@ STD = {"variant": "standard"}
 HARD = {"variant": "hard"}
 PCI = {"setting": "pci"}
 DIST = {"setting": "district"}
+# Fibrinolysis path: district hospital and no contraindication (a hidden stroke sends the patient to PCI).
+# Doses with fibrinolysis differ from the PPCI doses (ESC 2023 ACS, Supplementary Table S10).
+LYSIS_PATH = {"setting": "district", "hidden_stroke": False}
+ESC_S10 = "ESC 2023 ACS guidelines, Supplementary Table S10"
 
 
 def eff(time=0, flags=None, vitals=None, settle=10) -> Effects:
@@ -273,31 +277,64 @@ loading = Stage(
     prompt="Select everything you give now. Choose carefully: more is not better.",
     narrative=[T("The ECG shows an inferior STEMI. While you arrange reperfusion, which adjunctive therapy do you give now?")],
     options=[
-        opt("aspirin300", "Aspirin 300 mg loading dose", [
+        opt("aspirin300", "Aspirin 300 mg loading dose (4 x 75 mg tablets, chewed)", [
             out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
-            out("ideal", "DAPT starts with an aspirin loading dose of 150-300 mg.")],
+            out("ideal", "DAPT starts with an aspirin loading dose of 150-300 mg orally. With the 75 mg tablet "
+                         f"(Aspocid 75 mg) 300 mg is 4 tablets, chewed; the daily maintenance dose is 75-100 mg ({ESC_S10}).")],
             anchor="IHD"),
-        opt("aspirin75", "Aspirin 75 mg", [
-            out("not_useful", "75 mg is a maintenance dose; STEMI needs a 150-300 mg loading dose.")],
+        opt("aspirin75", "Aspirin 75 mg (1 tablet)", [
+            out("not_useful", "1 tablet is the daily maintenance dose, not a loading dose. STEMI needs a 150-300 mg "
+                              f"loading dose: 4 x 75 mg tablets, chewed ({ESC_S10}).")],
             anchor="IHD"),
         opt("clopidogrel600", "Clopidogrel 600 mg loading dose", [
             out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
-            out("ideal", "Clopidogrel 600 mg or ticagrelor 180 mg is the P2Y12 loading partner of aspirin. With fibrinolysis, clopidogrel is the partner.")],
+            out("not_useful", "600 mg is the loading dose before primary PCI. With fibrinolysis clopidogrel is loaded with "
+                              f"300 mg (75 mg if older than 75), then 75 mg daily ({ESC_S10}).",
+                when=LYSIS_PATH, better=None),
+            out("ideal", "Clopidogrel 600 mg or ticagrelor 180 mg is the P2Y12 loading partner of aspirin before primary PCI.")],
             anchor="IHD", group="P2Y12 inhibitor"),
+        opt("clopidogrel300", "Clopidogrel 300 mg loading dose", [
+            out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
+            out("ideal", "With fibrinolysis clopidogrel is the P2Y12 partner of aspirin: 300 mg loading dose, then 75 mg "
+                         f"daily (a 75 mg loading dose if older than 75). 600 mg is the PCI dose ({ESC_S10}).",
+                when=LYSIS_PATH),
+            out("not_useful", "300 mg is the clopidogrel loading dose used with fibrinolysis. Before primary PCI the loading "
+                              "dose is 600 mg (or ticagrelor 180 mg).")],
+            anchor="IHD / ESC 2023 ACS", group="P2Y12 inhibitor", review=True),
         opt("ticagrelor180", "Ticagrelor 180 mg loading dose", [
             out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
             out("not_useful", "With fibrinolysis, clopidogrel (not ticagrelor) is the P2Y12 partner of aspirin.",
-                when={"setting": "district", "hidden_stroke": False}),
+                when=LYSIS_PATH),
             out("ideal", "Ticagrelor 180 mg or clopidogrel 600 mg is the P2Y12 loading partner of aspirin before primary PCI.")],
             anchor="IHD", group="P2Y12 inhibitor"),
         opt("ufh", "Unfractionated heparin 70-100 IU/kg IV bolus", [
             out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
-            out("ideal", "A parenteral anticoagulant is part of STEMI adjunctive therapy: UFH 70-100 IU/kg IV bolus or enoxaparin 0.5 mg/kg IV.")],
+            out("not_useful", "70-100 IU/kg is the primary PCI dose. With fibrinolysis UFH is a 60 IU/kg IV bolus (max 4000 IU), "
+                              f"then 12 IU/kg/h (max 1000 IU/h) for 24-48 h ({ESC_S10}).",
+                when=LYSIS_PATH),
+            out("ideal", "A parenteral anticoagulant is part of STEMI adjunctive therapy before primary PCI: UFH 70-100 IU/kg IV bolus or enoxaparin 0.5 mg/kg IV.")],
             anchor="IHD", group="Parenteral anticoagulant"),
+        opt("ufh_lysis", "Unfractionated heparin 60 IU/kg IV bolus (max 4000 IU), then 12 IU/kg/h infusion (max 1000 IU/h)", [
+            out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
+            out("ideal", "With fibrinolysis the anticoagulant dose is lower than for PCI: UFH 60 IU/kg IV bolus (max 4000 IU), "
+                         f"then 12 IU/kg/h (max 1000 IU/h) for 24-48 h, or enoxaparin 30 mg IV then 1 mg/kg SC every 12 h ({ESC_S10}).",
+                when=LYSIS_PATH),
+            out("not_useful", "This is the fibrinolysis regimen. Before primary PCI UFH is given as a 70-100 IU/kg IV bolus.")],
+            anchor="IHD / ESC 2023 ACS", group="Parenteral anticoagulant"),
         opt("enoxaparin", "Enoxaparin 0.5 mg/kg IV bolus", [
             out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
-            out("ideal", "A parenteral anticoagulant is part of STEMI adjunctive therapy: enoxaparin 0.5 mg/kg IV bolus or UFH 70-100 IU/kg.")],
+            out("not_useful", "0.5 mg/kg IV is the primary PCI dose. With fibrinolysis enoxaparin is 30 mg IV, then 15 minutes later "
+                              f"1 mg/kg SC every 12 h in patients under 75 ({ESC_S10}).",
+                when=LYSIS_PATH),
+            out("ideal", "A parenteral anticoagulant is part of STEMI adjunctive therapy before primary PCI: enoxaparin 0.5 mg/kg IV bolus or UFH 70-100 IU/kg.")],
             anchor="IHD", group="Parenteral anticoagulant"),
+        opt("enox_lysis", "Enoxaparin 30 mg IV bolus, then 1 mg/kg SC every 12 h", [
+            out("harmful", HARD_LOAD, when=HARD, flags=TAMP),
+            out("ideal", "With fibrinolysis (patient under 75): enoxaparin 30 mg IV bolus, then 15 minutes later 1 mg/kg SC "
+                         f"every 12 h; or UFH 60 IU/kg IV bolus then infusion ({ESC_S10}).",
+                when=LYSIS_PATH),
+            out("not_useful", "This is the fibrinolysis regimen. Before primary PCI enoxaparin is given as 0.5 mg/kg IV.")],
+            anchor="IHD / ESC 2023 ACS", group="Parenteral anticoagulant"),
         opt("bb_iv", "Start a beta-blocker now", [
             out("acceptable", "Beta-blockers are recommended in all ACS patients.",
                 better="Priority now is reperfusion and antithrombotics; start the beta-blocker once the patient is stable, on the ward.")],
@@ -369,6 +406,9 @@ reperf = Stage(
                 flags={"reperfused": "lysis", "ich_trigger": True},
                 result="Within hours the patient becomes drowsy with right-sided weakness; CT brain shows haemorrhage."),
             out("ideal", "PPCI cannot be done in under 120 minutes, and there is no contraindication: fibrinolysis is recommended.",
+                when={"setting": "district", "lysis_failed": True}, time=90, flags={"reperfused": "lysis"},
+                result="At 90 minutes ST elevation has fallen by less than half and the pain continues: fibrinolysis has failed."),
+            out("ideal", "PPCI cannot be done in under 120 minutes, and there is no contraindication: fibrinolysis is recommended.",
                 when=DIST, time=90, flags={"reperfused": "lysis"},
                 result="At 90 minutes ST elevation has fallen by more than half: reperfused.",
                 vitals={"hr": 84, "sys": 128, "dia": 80}, settle=30),
@@ -413,9 +453,66 @@ reperf = Stage(
         Route(when=TAMP, goto="tamponade"),
         Route(when={"dissection_confirmed": True}, goto="dissection_mgmt"),
         Route(when={"ich_trigger": True}, goto="ich"),
-        Route(when={"reperfused": ["pci", "lysis"]}, goto="vf"),
+        Route(when={"reperfused": "lysis"}, goto="post_lysis"),
+        Route(when={"reperfused": "pci"}, goto="vf"),
         Route(goto="reperf"),
     ],
+)
+
+# =========================================================================== 3b. AFTER FIBRINOLYSIS
+# Fibrinolysis is a bridge, not the end of treatment: transfer to a PCI centre, angiography 2-24 h after
+# successful lysis, rescue PCI at once if it fails (ESC 2023 ACS, Table 3 definitions; Dr. Mohamed's
+# design, Stage 3 path B "fibrinolysis + transfer to a PCI centre").
+FAILED = {"lysis_failed": True}
+post_lysis = Stage(
+    id="post_lysis",
+    title="After fibrinolysis: what next?",
+    phase="Emergency department, 90 minutes after fibrinolysis",
+    kind="single",
+    prompt="Choose ONE next step.",
+    narrative=[
+        T("90 minutes after fibrinolysis the pain continues and ST elevation has fallen by less than half. What now?",
+          lysis_failed=True),
+        T("90 minutes after fibrinolysis the pain has settled and ST elevation has fallen by more than half: "
+          "fibrinolysis has worked. What now?"),
+    ],
+    options=[
+        opt("pl_angio", "Transfer to a PCI centre for coronary angiography within 2-24 hours", [
+            out("not_useful", "Fibrinolysis has failed (ST elevation down by less than 50% at 90 minutes), so the artery is still "
+                              "closed: rescue PCI is needed now, not a routine angiogram within 2-24 hours.",
+                when=FAILED, flags={"after_lysis": "angio"},
+                result="The patient is transferred, but the artery stays closed for hours; the infarct extends."),
+            out("ideal", "Fibrinolysis is a bridge, not the end of treatment. After successful lysis the patient is transferred "
+                         "to a PCI-capable centre for angiography and PCI of the culprit artery 2-24 hours later (ESC 2023 ACS).",
+                flags={"after_lysis": "angio"},
+                result="Angiography the next morning: culprit RCA lesion stented, TIMI 3 flow."),
+        ], anchor="IHD / ESC 2023 ACS", review=True),
+        opt("pl_rescue", "Immediate transfer for rescue PCI", [
+            out("ideal", "ST elevation fell by less than 50% at 90 minutes: fibrinolysis has failed, so rescue PCI is done at "
+                         "once (ESC 2023 ACS).",
+                when=FAILED, flags={"after_lysis": "rescue"},
+                result="Rescue PCI: occluded RCA opened and stented, TIMI 3 flow.",
+                vitals={"hr": 84, "sys": 126, "dia": 78}, settle=30),
+            out("acceptable", "Angiography is needed, but fibrinolysis has worked, so it is planned within 2-24 hours rather "
+                              "than as an emergency.",
+                better="Ideal is transfer for angiography 2-24 hours after successful fibrinolysis; rescue PCI is for failed lysis.",
+                flags={"after_lysis": "angio"},
+                result="Angiography: culprit RCA lesion stented, TIMI 3 flow."),
+        ], anchor="IHD / ESC 2023 ACS", review=True),
+        opt("pl_medical", "Medical therapy is enough; no angiography", [
+            out("harmful", "Fibrinolysis does not treat the culprit lesion. Every patient is transferred to a PCI centre after "
+                           "fibrinolysis: angiography 2-24 hours after success, rescue PCI at once after failure (ESC 2023 ACS).",
+                flags={"after_lysis": "none"},
+                result="Day 2: recurrent chest pain with new ST elevation in II, III, aVF: re-infarction. He is transferred for urgent angiography."),
+        ], anchor="IHD / ESC 2023 ACS"),
+        opt("pl_relysis", "Repeat fibrinolysis", [
+            out("harmful", "Repeating fibrinolysis is not recommended: failed lysis is treated with rescue PCI, and successful "
+                           "lysis is followed by angiography (ESC 2023 ACS).",
+                flags={"after_lysis": "relysis"},
+                result="Bleeding from the cannula sites; the artery is still untreated and he is transferred for angiography."),
+        ], anchor="IHD / ESC 2023 ACS"),
+    ],
+    routes=[Route(goto="vf")],
 )
 
 # =========================================================================== 4. DISSECTION (hard)
@@ -498,11 +595,13 @@ dissection_mgmt = Stage(
             out("harmful", "Medical therapy alone is for uncomplicated type B dissections; type A needs surgery.")],
             anchor="Aorta"),
     ],
-    routes=[Route(when=TAMP, goto="tamponade"), Route(goto="END")],
+    routes=[Route(when=TAMP, goto="tamponade"), Route(goto="discharge_other")],
 )
 
 tamponade = Stage(
     id="tamponade",
+    role="rescue",
+    forfeits=["dissection_mgmt"],
     title="Complication: rupture into the pericardium",
     phase="Emergency department",
     kind="multi",
@@ -535,12 +634,14 @@ tamponade = Stage(
             out("harmful", "Tamponade depends on filling pressure; lowering preload worsens the shock.")],
             anchor="Pericardial", review=True),
     ],
-    routes=[Route(goto="END")],
+    routes=[Route(goto="discharge_other")],
 )
 
 # =========================================================================== 5. ICH (consequence)
 ich = Stage(
     id="ich",
+    role="rescue",
+    forfeits=["ward"],
     title="Complication: intracranial haemorrhage",
     phase="CCU",
     kind="multi",
@@ -561,12 +662,13 @@ ich = Stage(
             out("not_useful", "A drowsy patient with a new deficit and a bleed needs ICU-level monitoring.")],
             anchor=NOT_IN_LECTURE, review=True),
     ],
-    routes=[Route(goto="END")],
+    routes=[Route(goto="discharge_other")],
 )
 
 # =========================================================================== 6. VF
 vf = Stage(
     id="vf",
+    role="complication",
     title="Complication: ventricular fibrillation",
     phase="CCU, a few hours after reperfusion",
     kind="single",
@@ -634,6 +736,7 @@ ward = Stage(
 # =========================================================================== 8. DAY 3 COMPLICATION
 day3 = Stage(
     id="day3",
+    role="complication",
     title="Day 3: sudden deterioration",
     phase="Ward, day 3",
     kind="multi",
@@ -685,6 +788,7 @@ day3 = Stage(
 
 day3_rank = Stage(
     id="day3_rank",
+    role="complication",
     title="Sequence your priorities",
     phase="Ward, day 3",
     kind="rank",
@@ -738,6 +842,26 @@ discharge = Stage(
     routes=[Route(goto="END")],
 )
 
+# Discharge after an intracranial haemorrhage or aortic surgery cannot reuse the STEMI plan (no DAPT for
+# 12 months after ICH, no stent after aortic repair). Its content must be written and approved by
+# Dr. Mohamed against ESC, so for now these paths end in an unscored discharge step.
+discharge_other = Stage(
+    id="discharge_other",
+    title="Discharge",
+    phase="Ward, discharge",
+    kind="info",
+    prompt="Read the outcome, then continue to your review.",
+    narrative=[
+        T("The haemorrhage has been managed in the ICU. Discharge after an intracranial haemorrhage in a patient with a recent "
+          "STEMI (when to restart antiplatelet therapy, when to do angiography, secondary prevention) is planned jointly by "
+          "neurology and cardiology. This step is not scored in this version of the case.", ich_trigger=True),
+        T("The aorta has been repaired and the patient recovers on the cardiothoracic ward. Discharge after type A dissection "
+          "surgery (blood pressure targets, imaging follow-up) is planned by the cardiothoracic team. This step is not scored "
+          "in this version of the case."),
+    ],
+    routes=[Route(goto="END")],
+)
+
 # =========================================================================== case
 CASE1 = CaseSpec(
     id="case1_chest_pain_3am",
@@ -746,7 +870,8 @@ CASE1 = CaseSpec(
     arrival_vitals={"hr": 92, "sys": 138, "dia": 86, "rr": 20, "spo2": 96, "temp": 36.8, "rhythm": "Sinus"},
     stages={
         s.id: s
-        for s in [triage, loading, reperf, dissection_dx, dissection_mgmt, tamponade, ich, vf, ward, day3, day3_rank, discharge]
+        for s in [triage, loading, reperf, post_lysis, dissection_dx, dissection_mgmt, tamponade, ich, vf, ward, day3,
+                  day3_rank, discharge, discharge_other]
     },
 )
 
