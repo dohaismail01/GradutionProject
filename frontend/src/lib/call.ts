@@ -1,4 +1,4 @@
-import { api, ApiError, API_URL } from "../api";
+import { api, ApiError } from "../api";
 
 /** Fired when any call (except the /auth ones) answers 401: the login expired. */
 export const AUTH_EXPIRED = "auth:expired";
@@ -31,7 +31,7 @@ export function errorMessage(e: unknown): string {
     return `Something went wrong (error ${e.status}).`;
   }
   if (e instanceof TypeError) {
-    return `Can't reach the server. Check that the backend is running at ${API_URL}.`;
+    return "Can't reach the server. Check that the backend is running at http://localhost:8000.";
   }
   return "Something went wrong. Try again.";
 }

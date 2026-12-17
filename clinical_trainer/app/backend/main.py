@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
@@ -51,14 +51,10 @@ def create_backend_app(
         log.warning("Backend ready. LLM: %s | DB: %s", mode, cfg.database_url.split("@")[-1])
         yield
 
-    prefix = cfg.api_prefix  # "" locally, "/api" on Vercel (the service receives the full public path)
     app = FastAPI(
         title="AI Clinical Exam Trainer API",
         version="1.0",
         lifespan=lifespan,
-        docs_url=f"{prefix}/docs",
-        redoc_url=f"{prefix}/redoc",
-        openapi_url=f"{prefix}/openapi.json",
         description="Backend for the React frontend. Log in first (the cookie is sent automatically "
                     "when you use `credentials: 'include'`).",
     )
@@ -75,9 +71,7 @@ def create_backend_app(
         allow_headers=["Content-Type"],
     )
 
-    system = APIRouter(prefix=prefix)
-
-    @system.get("/health", response_model=HealthOut, tags=["system"])
+    @app.get("/health", response_model=HealthOut, tags=["system"])
     def health(request: Request):
         db_ok = True
         try:
@@ -93,9 +87,8 @@ def create_backend_app(
             lecture_chunks=s.kb.count(),
         )
 
-    app.include_router(system)
-    app.include_router(auth.router, prefix=prefix)
-    app.include_router(routes.router, prefix=prefix)
+    app.include_router(auth.router)
+    app.include_router(routes.router)
     return app
 
 
