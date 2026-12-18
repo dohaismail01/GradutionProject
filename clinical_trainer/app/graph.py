@@ -26,6 +26,15 @@ class Deps:
     case: CaseSpec
     kb: KnowledgeBase
     llm: LLM
+    retriever: Any = None  # HybridRetriever (BM25 + dense + RRF + graph); None = plain vector search
+    kg: Any = None  # KnowledgeGraph
+
+    def search(self, query: str, k: int = 4, lecture: str | None = None) -> list[dict]:
+        if self.retriever is not None:
+            from .config import settings
+
+            return self.retriever.search(query, k=k, lecture=lecture, mode=settings.retrieval_mode)
+        return self.kb.search(query, k=k, lecture=lecture)
 
 
 @dataclass
@@ -60,7 +69,7 @@ def add_citations(deps: Deps, move: Move, limit: int = 1) -> None:
         lec = _lecture_of(it.anchor, lectures)
         if lec is None:
             continue
-        hits = deps.kb.search(f"{it.label} {move.stage_title}", k=limit, lecture=lec)
+        hits = deps.search(f"{it.label} {move.stage_title}", k=limit, lecture=lec)
         it.citations = [f"{h['lecture']} lecture, p.{h['page']}" for h in hits]
 
 
@@ -99,7 +108,7 @@ async def present(deps: Deps, state: CaseState) -> StageView:
     stage = deps.case.stages[state.stage_id]
     if state.narration.get("stage_id") != stage.id:
         base = engine.stage_text(stage, state)
-        hits = deps.kb.search(f"{stage.title}. {stage.prompt}. {base}", k=3)
+        hits = deps.search(f"{stage.title}. {stage.prompt}. {base}", k=3)
         recent = [f"{m.stage_title}: " + ", ".join(i.label for i in m.items if i.kind == 'chosen')[:160] for m in state.history[-3:]]
         res = await deps.llm.narrate(
             base, level=state.level, stage_title=stage.title, context=format_context(hits, 1800),
@@ -126,7 +135,7 @@ async def retrieve(ctx: StepContext[RunState, Deps, RunState]) -> RunState:
     stage = d.case.stages[rs.cs.stage_id]
     labels = {o.id: o.label for o in stage.options}
     chosen = [labels.get(s, s) for s in rs.answer.selected] or [labels.get(s, s) for s in rs.cs.stage_orders]
-    hits = d.kb.search(f"{stage.title}. {' ; '.join(chosen)}", k=3)
+    hits = d.search(f"{stage.title}. {' ; '.join(chosen)}", k=3)
     rs.context = format_context(hits, 1500)
     return rs
 

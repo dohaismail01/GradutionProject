@@ -55,6 +55,14 @@ class TrainerService:
         self.kb, self.llm, self.case = kb, llm, case
         self.store = store or MemoryStore()
         self.deps = Deps(case=case, kb=kb, llm=llm)
+        try:  # GraphRAG: BM25 + vectors + knowledge graph; never stops the app, plain vector search is the fallback
+            from .knowledge.loader import cached_retrieval
+
+            self.deps.kg, self.deps.retriever = cached_retrieval(kb)
+        except Exception as e:
+            import logging
+
+            logging.getLogger("clinical_trainer").warning("hybrid retrieval unavailable (%s); using vector search", e)
         self.placement = PlacementService(kb, llm)
         self._locks: dict[str, asyncio.Lock] = {}
 

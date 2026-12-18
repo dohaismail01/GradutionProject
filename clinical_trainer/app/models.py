@@ -279,3 +279,26 @@ class PlacementState(BaseModel):
     level: Level | None = None
     score: float | None = None
     weak_topics: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- LLM-built knowledge graph (option C)
+GraphEntityType = Literal["disease", "finding", "investigation", "treatment", "complication"]
+GraphRelationType = Literal["PRESENTS_WITH", "SHOWS", "DIAGNOSED_BY", "TREATED_BY", "CONTRAINDICATED_IN",
+                            "COMPLICATES", "MIMICS", "SUGGESTS", "CAUSES"]
+
+
+class ExtractedEntity(BaseModel):
+    name: str = Field(description="As written in the excerpt, 1-6 words")
+    type: GraphEntityType
+    synonyms: list[str] = Field(default_factory=list, description="Abbreviations used in the excerpt, e.g. STEMI")
+
+
+class ExtractedRelation(BaseModel):
+    source: str = Field(description="An entity name from the list")
+    relation: GraphRelationType
+    target: str = Field(description="An entity name from the list")
+
+
+class GraphExtraction(BaseModel):
+    entities: list[ExtractedEntity] = Field(default_factory=list, max_length=25)
+    relations: list[ExtractedRelation] = Field(default_factory=list, max_length=30)

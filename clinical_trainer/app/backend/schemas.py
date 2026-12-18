@@ -238,3 +238,20 @@ class HealthOut(BaseModel):
 
 
 __all__ = ["OptionView"]
+
+
+class LectureImageOut(_Open):
+    id: str
+    lecture: str
+    page: int
+    modality: str
+    view: str | None = None
+    caption: str | None = None
+    findings: str | None = Field(None, description="Written by the team; starts with UNVERIFIED until checked")
+    verified: bool
+    verified_by: str | None = None
+    source_type: str
+    license: str | None = None
+    width: int
+    height: int
+    case_use: dict = {}

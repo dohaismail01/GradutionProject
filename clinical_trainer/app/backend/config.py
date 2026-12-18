@@ -33,6 +33,8 @@ class BackendSettings:
     env: str = field(default_factory=lambda: os.getenv("APP_ENV", "development"))  # development | production
     database_url: str = field(default_factory=_db_url)
     auto_migrate: bool = field(default_factory=lambda: _bool("DB_AUTO_MIGRATE", "1"))
+    # extract lecture images at start-up (once) and add image nodes to the knowledge graph
+    lecture_images: bool = field(default_factory=lambda: _bool("LECTURE_IMAGES", "1"))
     jwt_secret: str = field(default_factory=lambda: os.getenv("JWT_SECRET", ""))
     jwt_days: int = field(default_factory=lambda: int(os.getenv("JWT_DAYS", "7")))
     cookie_name: str = "access_token"

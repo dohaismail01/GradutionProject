@@ -1,6 +1,10 @@
 pydantic-ai-slim[openai]>=2.0
 pydantic-graph>=2.0
 chromadb>=1.0
+# chromadb's default MiniLM embedder breaks with tokenizers 1.x
+tokenizers<0.23
+rank_bm25>=0.2.2
+networkx>=3.2
 fastapi>=0.110
 uvicorn>=0.30
 pymupdf>=1.24
@@ -12,5 +16,6 @@ sqlalchemy>=2.0
 alembic>=1.13
 argon2-cffi>=23.1
 pyjwt>=2.8
-# PostgreSQL driver (only needed when DATABASE_URL points to PostgreSQL)
-# psycopg[binary]>=3.1
+# PostgreSQL + pgvector driver (used when DATABASE_URL points to PostgreSQL; harmless with SQLite)
+psycopg[binary]>=3.1
+pgvector>=0.3

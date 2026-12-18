@@ -1,0 +1,13 @@
+{
+  "weights": {
+    "text": 0.5,
+    "graph": 0.0,
+    "lecture": 1.0,
+    "diagnosis": 0.0,
+    "action": 0.5,
+    "investigation": 0.0
+  },
+  "embedder": "default",
+  "date": "2026-12-18",
+  "fitted_on": "55 Case 1 queries (silver labels)"
+}

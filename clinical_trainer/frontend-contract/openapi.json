@@ -752,6 +752,106 @@
           }
         }
       }
+    },
+    "/images/{image_id}": {
+      "get": {
+        "tags": [
+          "images"
+        ],
+        "summary": "Image File",
+        "description": "The picture itself (PNG). The case stores image ids, never file paths.",
+        "operationId": "image_file_images__image_id__get",
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/images/{image_id}/info": {
+      "get": {
+        "tags": [
+          "images"
+        ],
+        "summary": "Image Info",
+        "description": "Where the picture comes from and the findings text the team wrote (never LLM text).\n`verified` stays false until Dr. Mohamed has checked the findings.",
+        "operationId": "image_info_images__image_id__info_get",
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LectureImageOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not allowed right now (wrong stage, already ordered, budget used up...)"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "404": {
+            "description": "Session not found (or it belongs to another user)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1167,6 +1267,117 @@
           "lecture_chunks"
         ],
         "title": "HealthOut"
+      },
+      "LectureImageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "lecture": {
+            "type": "string",
+            "title": "Lecture"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "modality": {
+            "type": "string",
+            "title": "Modality"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "View"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "findings": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Findings",
+            "description": "Written by the team; starts with UNVERIFIED until checked"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "verified_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By"
+          },
+          "source_type": {
+            "type": "string",
+            "title": "Source Type"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "case_use": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Case Use",
+            "default": {}
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "lecture",
+          "page",
+          "modality",
+          "verified",
+          "source_type",
+          "width",
+          "height"
+        ],
+        "title": "LectureImageOut"
       },
       "LoginReq": {
         "properties": {

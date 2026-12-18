@@ -21,7 +21,19 @@ def _all_text(messages) -> tuple[str, str]:
 class Behaviour:
     drop_numbers = False  # simulate an LLM that alters clinical numbers
     fail = False  # simulate a rate-limited / broken model
+    invent_entity = False  # simulate a graph extraction that names something the excerpt never says
     calls: list[str] = []
+
+
+FAKE_TERMS = [  # what the fake graph extractor "recognises" in an excerpt (name, entity type)
+    ("myocardial infarction", "disease"), ("stemi", "disease"), ("aortic dissection", "disease"),
+    ("pericarditis", "disease"), ("cardiac tamponade", "complication"), ("pericardial effusion", "finding"),
+    ("chest pain", "finding"), ("st elevation", "finding"), ("troponin", "investigation"), ("ecg", "investigation"),
+    ("echocardiography", "investigation"), ("aspirin", "treatment"), ("heparin", "treatment"),
+    ("primary pci", "treatment"), ("fibrinolysis", "treatment"), ("pericardiocentesis", "treatment"),
+]
+REL_FOR = {"finding": "PRESENTS_WITH", "investigation": "DIAGNOSED_BY", "treatment": "TREATED_BY",
+           "complication": "COMPLICATES"}
 
 
 def make_fake(behaviour: Behaviour | None = None) -> FunctionModel:
@@ -54,6 +66,18 @@ def make_fake(behaviour: Behaviour | None = None) -> FunctionModel:
         elif "grade a medical student" in instr:
             b.calls.append("justification")
             out = {"score": 2, "comment": "Good reasoning."}
+        elif "extract a medical knowledge graph" in instr:
+            b.calls.append("graph")
+            text = body.split("EXCERPT:", 1)[1].lower()
+            found = [(n, t) for n, t in FAKE_TERMS if re.search(r"\b" + re.escape(n) + r"\b", text)]
+            ents = [{"name": n, "type": t, "synonyms": []} for n, t in found]
+            if b.invent_entity:
+                ents.append({"name": "Takotsubo cardiomyopathy", "type": "disease", "synonyms": []})
+            dis = [n for n, t in found if t == "disease"]
+            rels = [({"source": n, "relation": "COMPLICATES", "target": dis[0]} if t == "complication" else
+                     {"source": dis[0], "relation": REL_FOR[t], "target": n})
+                    for n, t in found if dis and t in REL_FOR and n != dis[0]]
+            out = {"entities": ents, "relations": rels}
         else:
             raise AssertionError("unknown agent: " + instr[:80])
         return ModelResponse(parts=[TextPart(json.dumps(out))])
