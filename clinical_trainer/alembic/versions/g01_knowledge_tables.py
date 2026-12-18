@@ -1,6 +1,6 @@
 """knowledge graph tables (kg_nodes, kg_edges) and, on PostgreSQL, pgvector lecture_chunks
 
-Revision ID: 0002
+Revision ID: g01_knowledge
 Revises: 0001
 Create Date: 2026-12-18
 """
@@ -8,7 +8,7 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = '0002'
+revision = 'g01_knowledge'
 down_revision = '0001'
 branch_labels = None
 depends_on = None

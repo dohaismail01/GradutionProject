@@ -1,15 +1,15 @@
 """lecture_image table (lecture image store) and kg_nodes.lecture_id
 
-Revision ID: 0003
-Revises: 0002
+Revision ID: g02_lecture_images
+Revises: g01_knowledge
 Create Date: 2026-12-18
 """
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = '0003'
-down_revision = '0002'
+revision = 'g02_lecture_images'
+down_revision = 'g01_knowledge'
 branch_labels = None
 depends_on = None
 
