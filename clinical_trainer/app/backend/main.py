@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
 
 from ..config import settings as ai_settings
-from ..rag import KnowledgeBase, make_embedder
+from ..rag import make_embedder
 from ..service import TrainerService
 from . import auth, routes
 from .config import BackendSettings, backend_settings
@@ -43,10 +43,23 @@ def create_backend_app(
             app.state.sf = make_session_factory(make_engine(cfg.database_url))
         if getattr(app.state, "svc", None) is None:
             # fake mode is fully offline: lexical hash embedder, no model download
-            kb = KnowledgeBase(embedder=make_embedder("hash" if cfg.fake_llm else None))
+            # lecture store: pgvector when DATABASE_URL is PostgreSQL, else ChromaDB files (VECTOR_STORE)
+            from ..pg_store import make_knowledge_base
+
+            kb = make_knowledge_base(cfg.database_url, make_embedder("hash" if cfg.fake_llm else None))
             kb.ensure_ready()
             llm = build_backend_llm(app.state.sf, cfg.fake_llm)
             app.state.svc = TrainerService(kb, llm, store=SqlStore(app.state.sf))
+        if getattr(app.state, "images", None) is None and cfg.lecture_images:
+            try:  # lecture image store: extracted once, then image nodes go into the knowledge graph
+                from ..lecture_images import ensure_store
+
+                svc = app.state.svc
+                app.state.images = ensure_store(app.state.sf.kw["bind"], svc.deps.kg,
+                                                getattr(svc.kb, "embedder", None))
+            except Exception as e:  # images are an add-on: the case still runs without them
+                log.warning("lecture images unavailable: %s", e)
+                app.state.images = []
         mode = "FAKE (offline, free)" if cfg.fake_llm else (ai_settings.model_id if app.state.svc.llm.available else "none")
         log.warning("Backend ready. LLM: %s | DB: %s", mode, cfg.database_url.split("@")[-1])
         yield

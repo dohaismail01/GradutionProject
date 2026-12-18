@@ -9,3 +9,8 @@ data/app.db
 *.sqlite3
 .venv*/
 node_modules/
+data/lecture_images/
+data/graph_view.html
+data/knowledge_graph_llm.json
+data/knowledge_graph_llm_fake.json
+data/graph_extraction_cache.json

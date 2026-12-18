@@ -186,9 +186,16 @@ class KnowledgeBase:
         where = {"lecture": lecture} if lecture else None
         res = self.col.query(query_texts=[query], n_results=k, where=where)
         out = []
-        for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-            out.append({"text": doc, "lecture": meta["lecture"], "page": meta["page"], "score": 1 - dist})
+        for cid, doc, meta, dist in zip(res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]):
+            out.append({"id": cid, "text": doc, "lecture": meta["lecture"], "page": meta["page"], "score": 1 - dist})
         return out
+
+    def all_chunks(self) -> list[dict]:
+        """Every chunk (id, text, lecture, page): used to build the BM25 index and the chunk-concept links."""
+        self.ensure_ready()
+        got = self.col.get(include=["documents", "metadatas"])
+        return [{"id": i, "text": d, "lecture": m["lecture"], "page": m["page"]}
+                for i, d, m in zip(got["ids"], got["documents"], got["metadatas"])]
 
     def lectures(self) -> list[str]:
         self.ensure_ready()

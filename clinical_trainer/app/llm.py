@@ -19,9 +19,21 @@ from typing import Any
 from pydantic_ai import Agent, ModelRetry, PromptedOutput
 
 from .config import settings
-from .models import JustificationScore, PlacementQuestion, ScenarioText
+from .models import GraphExtraction, JustificationScore, PlacementQuestion, ScenarioText
 
 log = logging.getLogger("clinical_trainer.llm")
+
+GRAPH_INSTRUCTIONS = """You extract a medical knowledge graph from ONE cardiology lecture excerpt.
+Return the clinical entities the excerpt names and the relations it states between them.
+Rules:
+- Use ONLY what the excerpt says. Every entity name must be copied from the excerpt (same words; you may change case).
+- Entity types: disease, finding (symptom, sign, ECG or imaging finding, lab result), investigation, treatment (drug, procedure), complication.
+- Relations: PRESENTS_WITH (disease -> finding), SHOWS (investigation -> finding), DIAGNOSED_BY (disease -> investigation),
+  TREATED_BY (disease -> treatment), CONTRAINDICATED_IN (treatment -> disease or finding), COMPLICATES (complication -> disease),
+  MIMICS (disease -> disease), SUGGESTS (finding -> disease), CAUSES (disease or treatment -> complication or finding).
+- Only relations the excerpt states. Both ends must be entities in your list. No doses or numbers as entities.
+- At most 25 entities and 30 relations. An excerpt with no clinical content returns empty lists.
+"""
 
 SCENARIO_INSTRUCTIONS = """You are the narrator of a clinical simulation for medical students (cardiology).
 Rewrite the BASE SCENARIO for the student.
@@ -95,7 +107,8 @@ class LLM:
         def out(t):
             return PromptedOutput(t) if mode == "prompted" else t
 
-        self._scenario = self._justification = self._placement = None
+        self._scenario = self._justification = self._placement = self._graph = None
+        self.usage: dict[str, dict[str, int]] = {}  # tokens per model, for cost reports of offline jobs
         if self.model is not None:
             self._scenario = Agent(self.model, output_type=out(ScenarioText), instructions=SCENARIO_INSTRUCTIONS, retries=2)
             self._justification = Agent(
@@ -104,6 +117,7 @@ class LLM:
             self._placement = Agent(
                 self.model, output_type=out(PlacementQuestion), instructions=PLACEMENT_INSTRUCTIONS, retries=2
             )
+            self._graph = Agent(self.model, output_type=out(GraphExtraction), instructions=GRAPH_INSTRUCTIONS, retries=2)
             self._install_validators()
 
     @property
@@ -125,6 +139,19 @@ class LLM:
     # ------------------------------------------------------------------ helpers
     async def _run(self, agent: Agent, prompt: str):
         return await asyncio.wait_for(agent.run(prompt), timeout=self.timeout_s)
+
+    def _count(self, r) -> Any:
+        """Add one run's tokens to self.usage (per model). Usage is a report, never a reason to fail a call."""
+        try:
+            u = r.usage
+            name = getattr(r.response, "model_name", None) or "model"
+            t = self.usage.setdefault(name, {"requests": 0, "input_tokens": 0, "output_tokens": 0})
+            t["requests"] += 1
+            t["input_tokens"] += getattr(u, "input_tokens", 0) or 0
+            t["output_tokens"] += getattr(u, "output_tokens", 0) or 0
+        except Exception:
+            pass
+        return r.output
 
     # ------------------------------------------------------------------ scenario narration
     async def narrate(
@@ -189,3 +216,40 @@ class LLM:
             opts = [q.options[i] for i in order]
             return q.model_copy(update={"options": opts, "correct_index": opts.index(correct_text), "difficulty": difficulty})
         raise LLMUnavailable(f"Could not generate a placement question: {describe_error(last)}")
+
+    # ------------------------------------------------------------------ knowledge graph extraction (GraphRAG)
+    async def extract_graph(self, *, lecture: str, page: int, text: str) -> GraphExtraction | None:
+        """Entities and relations stated in one lecture chunk. Rejected (and retried once) when a name is not
+        in the excerpt or a relation points outside the entity list, so the graph stays grounded in the text.
+        Returns None when the model is unavailable or both answers are rejected."""
+        if not self._graph:
+            return None
+        prompt = f"LECTURE: {lecture} (page {page})\n\nEXCERPT:\n{text}"
+        for _ in range(2):
+            try:
+                r = await asyncio.wait_for(self._graph.run(prompt), timeout=settings.graph_timeout_s)
+            except Exception as e:
+                log.warning("graph extraction failed for %s p.%s: %s", lecture, page, describe_error(e))
+                return None
+            out = self._count(r)
+            reason = check_extraction(out, text)
+            if reason is None:
+                return out
+            prompt += f"\n\nYour previous answer was rejected: {reason}"
+        log.warning("graph extraction rejected for %s p.%s: %s", lecture, page, reason)
+        return None
+
+
+def check_extraction(out: GraphExtraction, text: str) -> str | None:
+    """Why an extraction is not grounded in `text`, or None when every name is written in the excerpt."""
+    low = re.sub(r"\s+", " ", text.lower())
+    names = set()
+    for e in out.entities:
+        n = e.name.strip().lower()
+        if not n or n not in low:
+            return f"entity '{e.name}' is not written in the excerpt"
+        names.add(n)
+    for r in out.relations:
+        if r.source.strip().lower() not in names or r.target.strip().lower() not in names:
+            return f"relation {r.source} -{r.relation}-> {r.target} uses a name that is not in the entity list"
+    return None

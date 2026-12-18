@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Awaitable, Callable
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 
 from ..case_data import CASE1
@@ -20,6 +21,7 @@ from .auth import current_user
 from .db import CaseSession, PlacementSession, User, new_id
 from .events import log_event
 from .schemas import (
+    LectureImageOut,
     CaseHistoryItem, CaseStageOut, CaseStartReq, MyHistory, MySessions, OrderOut, OrderReq, PatientFile,
     PlacementAnswerOut, PlacementAnswerReq, PlacementHistoryItem, PlacementStartOut, SessionSummary, SubmitOut,
     FinalReview,
@@ -237,3 +239,38 @@ def my_history(request: Request, user: User = Depends(current_user)):
                                outcome=(c.state or {}).get("outcome_summary"), started_at=c.started_at,
                                finished_at=c.finished_at) for c in cases],
     )
+
+
+# ------------------------------------------------------------------ lecture images
+def _image_row(request: Request, image_id: str) -> dict:
+    from ..pg_store import get_image
+
+    row = get_image(request.app.state.sf.kw["bind"], image_id)
+    if row is None:
+        raise HTTPException(404, "image not found")
+    return row
+
+
+@router.get("/images/{image_id}", tags=["images"], response_class=FileResponse,
+            responses={200: {"content": {"image/png": {}}}})
+async def image_file(image_id: str, request: Request, user: User = Depends(current_user)):
+    """The picture itself (PNG). The case stores image ids, never file paths."""
+    from ..lecture_images import ROOT
+
+    path = (ROOT / _image_row(request, image_id)["file_path"]).resolve()
+    if not path.is_file() or not path.is_relative_to(ROOT.resolve()):
+        raise HTTPException(404, "image file missing")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@router.get("/images/{image_id}/info", response_model=LectureImageOut, tags=["images"])
+async def image_info(image_id: str, request: Request, user: User = Depends(current_user)):
+    """Where the picture comes from and the findings text the team wrote (never LLM text).
+    `verified` stays false until Dr. Mohamed has checked the findings."""
+    r = _image_row(request, image_id)
+    return {
+        "id": r["id"], "lecture": r["lecture_id"], "page": r["page"], "modality": r["modality"], "view": r["view"],
+        "caption": r["caption"], "findings": r["findings"], "verified": bool(r["verified_by"]),
+        "verified_by": r["verified_by"], "source_type": r["source_type"], "license": r["license"],
+        "width": r["width"], "height": r["height"], "case_use": r["case_use"] or {},
+    }

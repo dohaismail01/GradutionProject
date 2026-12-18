@@ -31,6 +31,8 @@ def call_type(messages: list[Any]) -> str:
         return "narrate"
     if "grade a medical student" in text:
         return "justification"
+    if "extract a medical knowledge graph" in text:
+        return "graph"
     return "other"
 
 
