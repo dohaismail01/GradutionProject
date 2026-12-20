@@ -348,7 +348,7 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- case: the patient in bed ---------- */
 .patient-scene { margin: 0; position: relative; }
 .patient-frame { position: relative; aspect-ratio: 16 / 9; max-height: 300px; width: 100%; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); }
-.patient-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.7s ease; }
+.patient-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 76% 40%; opacity: 0; transition: opacity 0.7s ease; }
 .patient-frame img.is-on { opacity: 1; }
 .patient-chip {
   position: absolute; top: 10px; right: 10px; padding: 5px 12px; border-radius: 999px;
@@ -366,8 +366,11 @@ button, input, textarea { font: inherit; color: inherit; }
   .case.has-scene .case-bar { background: color-mix(in srgb, var(--paper) 92%, transparent); border-radius: 6px; padding: 8px 12px; }
   .patient-scene { position: fixed; inset: var(--topbar-h, 61px) 0 0 0; z-index: 0; pointer-events: none; background: #e3e9ec; overflow: hidden; }
   .patient-frame { position: absolute; inset: 0; height: 100%; max-height: none; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; overflow: hidden; }
-  /* the picture is 1.5x the window wide, shifted so the bed sits at about 3/4 of the width and his face is in view */
-  .patient-frame img { inset: auto; left: -1vw; top: min(0px, calc(38vh - 21vw)); width: 150vw; max-width: none; height: auto; object-fit: fill; }
+  /* Wide picture (7:3) with the bed at 3/4 of its width. It covers the whole window and the bed lands at 72% of the window. */
+  .patient-frame img {
+    --w: max(115vw, calc((100vh - var(--topbar-h, 61px)) * 2.333), 2100px); /* 2100px keeps his face below the monitor on laptop screens */
+    inset: auto; top: 0; left: calc(72vw - var(--w) * 0.75); width: var(--w); max-width: none; height: auto; object-fit: fill;
+  }
   .patient-frame::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--page) 12%, transparent); }
   .patient-chip { top: auto; bottom: 24px; right: 24px; }
 }
