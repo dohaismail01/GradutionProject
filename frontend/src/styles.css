@@ -364,24 +364,17 @@ button, input, textarea { font: inherit; color: inherit; }
   .case.has-scene > .monitor { z-index: 5; }
   .case.has-scene .chart { max-width: 620px; box-shadow: 0 10px 30px rgba(18, 38, 58, 0.18); }
   .case.has-scene .case-bar { background: color-mix(in srgb, var(--paper) 92%, transparent); border-radius: 6px; padding: 8px 12px; }
-  .patient-scene { position: fixed; inset: var(--topbar-h, 61px) 0 0 0; z-index: 0; pointer-events: none; background: #e3e9ec; overflow: hidden; }
+  .patient-scene { position: fixed; inset: var(--topbar-h, 61px) 0 0 0; z-index: 0; pointer-events: none; background: #e2ecee; overflow: hidden; }
   .patient-frame { position: absolute; inset: 0; height: 100%; max-height: none; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; overflow: hidden; }
-  /* Wide picture (7:3) with the bed at 3/4 of its width. It covers the whole window and the bed lands at 72% of the window. */
+  /* Wide picture (7:3) with the bed at 3/4 of its width, pinned to the right edge and started a little lower,
+     so his face sits below the monitor. Its top edge fades into the wall colour. */
   .patient-frame img {
-    --w: max(115vw, calc((100vh - var(--topbar-h, 61px)) * 2.333), 2100px); /* 2100px keeps his face below the monitor on laptop screens */
-    inset: auto; top: 0; left: calc(72vw - var(--w) * 0.75); width: var(--w); max-width: none; height: auto; object-fit: fill;
+    --w: max(100vw, calc((100vh - var(--topbar-h, 61px) - 120px) * 2.333));
+    inset: auto; top: 120px; left: calc(100vw - var(--w)); width: var(--w); max-width: none; height: auto; object-fit: fill;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px); mask-image: linear-gradient(to bottom, transparent 0, #000 90px);
   }
   .patient-frame::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--page) 12%, transparent); }
   .patient-chip { top: auto; bottom: 24px; right: 24px; }
-}
-
-/* Wide and tall screens: the case screen fits the window like an app.
-   The page itself does not scroll; only the case card scrolls inside itself. */
-@media (min-width: 1100px) and (min-height: 640px) {
-  .page:has(.case.has-scene) { padding-top: 16px; padding-bottom: 16px; }
-  .case.has-scene { height: calc(100dvh - var(--topbar-h, 61px) - 32px); grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; }
-  .case.has-scene > .monitor { position: relative; top: auto; }
-  .case.has-scene .chart { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
 }
 
 /* ---------- small screens ---------- */
