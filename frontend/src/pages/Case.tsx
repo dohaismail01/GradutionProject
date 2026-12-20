@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useLocation, useNavigate, useParams } from "react-router-dom";
-import type { CaseStage, OrderResult, SubmitResult, Vitals } from "../api";
+import { isTeachingMove, type CaseStage, type OrderResult, type SubmitResult, type Vitals } from "../api";
 import { ErrorNote, Loading } from "../components/Bits";
 import { MoveReview, ItemRow } from "../components/MoveReview";
 import { PatientFileDialog } from "../components/PatientFileDialog";
+import { PatientScene } from "../components/PatientScene";
+import { patientStateFromVitals, worseOf } from "../lib/patientState";
 import { ScoreBar } from "../components/ScoreBar";
 import { StageInputs } from "../components/StageInputs";
 import { TestSearch } from "../components/TestSearch";
@@ -148,8 +150,15 @@ export default function Case() {
   const teaching = snap.mode === "teaching";
   const ordered = stage?.budget_total != null && stage.budget_left != null ? stage.budget_total - stage.budget_left : log.length;
 
+  // The patient picture follows the vitals. In Teaching mode a harmful choice also shows him getting worse.
+  let patient = patientStateFromVitals(snap.vitals, snap.minutes_since_arrival);
+  const move = pending?.move;
+  if (teaching && move && isTeachingMove(move) && move.items.some((i) => i.grade === "Harmful")) {
+    patient = worseOf(patient, "worse");
+  }
+
   return (
-    <div className="case">
+    <div className="case has-scene">
       <VitalsMonitor clock={snap.clock} minutes={snap.minutes_since_arrival} vitals={snap.vitals} />
 
       <div className="case-bar">
@@ -160,6 +169,8 @@ export default function Case() {
         <ScoreBar mode={snap.mode} score={snap.score} max={snap.max_so_far} />
         <button className="btn btn-line" onClick={() => setFileOpen(true)}>Patient file</button>
       </div>
+
+      <PatientScene state={patient} showLabel={teaching} />
 
       <article className="chart">
         {pending && pending.move ? (

@@ -345,6 +345,32 @@ button, input, textarea { font: inherit; color: inherit; }
 .move-cols h4 { margin-bottom: 8px; }
 .ideal { list-style: disc; padding-left: 20px; display: grid; gap: 6px; }
 
+/* ---------- case: the patient in bed ---------- */
+.patient-scene { margin: 0; position: relative; }
+.patient-frame { position: relative; aspect-ratio: 16 / 9; max-height: 300px; width: 100%; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); }
+.patient-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.7s ease; }
+.patient-frame img.is-on { opacity: 1; }
+.patient-chip {
+  position: absolute; top: 10px; right: 10px; padding: 5px 12px; border-radius: 999px;
+  background: var(--paper); color: var(--ink); font-size: 0.9rem; font-weight: 600; box-shadow: 0 2px 8px rgba(18, 38, 58, 0.18);
+}
+.patient-scene[data-state="critical"] .patient-chip { background: #fde2e0; color: #7f1d1d; }
+.patient-scene[data-state="worse"] .patient-chip { background: #fdecd9; color: #7a2e0b; }
+.patient-scene[data-state="improving"] .patient-chip { background: var(--ideal-wash); color: var(--ideal); }
+
+/* Wide screens: the room fills the page behind the case, the bed on the right, the case card on the left. */
+@media (min-width: 1100px) {
+  .case.has-scene > :not(.patient-scene) { position: relative; z-index: 1; }
+  .case.has-scene > .monitor { z-index: 5; }
+  .case.has-scene .chart { max-width: 620px; box-shadow: 0 10px 30px rgba(18, 38, 58, 0.14); }
+  .case.has-scene .case-bar { background: color-mix(in srgb, var(--paper) 88%, transparent); border-radius: 6px; padding: 8px 12px; }
+  .patient-scene { position: fixed; top: 150px; right: 0; bottom: 0; width: 58vw; z-index: 0; pointer-events: none; }
+  .patient-frame { height: 100%; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; }
+  .patient-frame img { object-position: 50% 30%; }
+  .patient-frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--page) 0%, color-mix(in srgb, var(--page) 55%, transparent) 18%, transparent 40%); }
+  .patient-chip { top: auto; bottom: 24px; right: 24px; }
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 860px) {
   .auth { grid-template-columns: 1fr; gap: 28px; }
