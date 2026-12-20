@@ -358,17 +358,27 @@ button, input, textarea { font: inherit; color: inherit; }
 .patient-scene[data-state="worse"] .patient-chip { background: #fdecd9; color: #7a2e0b; }
 .patient-scene[data-state="improving"] .patient-chip { background: var(--ideal-wash); color: var(--ideal); }
 
-/* Wide screens: the room fills the page behind the case, the bed on the right, the case card on the left. */
+/* Wide screens: the room fills the whole page behind the case, the bed on the right, the case card on the left. */
 @media (min-width: 1100px) {
   .case.has-scene > :not(.patient-scene) { position: relative; z-index: 1; }
   .case.has-scene > .monitor { z-index: 5; }
-  .case.has-scene .chart { max-width: 620px; box-shadow: 0 10px 30px rgba(18, 38, 58, 0.14); }
-  .case.has-scene .case-bar { background: color-mix(in srgb, var(--paper) 88%, transparent); border-radius: 6px; padding: 8px 12px; }
-  .patient-scene { position: fixed; top: 150px; right: 0; bottom: 0; width: 58vw; z-index: 0; pointer-events: none; }
-  .patient-frame { height: 100%; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; }
-  .patient-frame img { object-position: 50% 30%; }
-  .patient-frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--page) 0%, color-mix(in srgb, var(--page) 55%, transparent) 18%, transparent 40%); }
+  .case.has-scene .chart { max-width: 620px; box-shadow: 0 10px 30px rgba(18, 38, 58, 0.18); }
+  .case.has-scene .case-bar { background: color-mix(in srgb, var(--paper) 92%, transparent); border-radius: 6px; padding: 8px 12px; }
+  .patient-scene { position: fixed; inset: var(--topbar-h, 61px) 0 0 0; z-index: 0; pointer-events: none; background: #e3e9ec; overflow: hidden; }
+  .patient-frame { position: absolute; inset: 0; height: 100%; max-height: none; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; overflow: hidden; }
+  /* the picture is 1.5x the window wide, shifted so the bed sits at about 3/4 of the width and his face is in view */
+  .patient-frame img { inset: auto; left: -1vw; top: min(0px, calc(38vh - 21vw)); width: 150vw; max-width: none; height: auto; object-fit: fill; }
+  .patient-frame::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--page) 12%, transparent); }
   .patient-chip { top: auto; bottom: 24px; right: 24px; }
+}
+
+/* Wide and tall screens: the case screen fits the window like an app.
+   The page itself does not scroll; only the case card scrolls inside itself. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .page:has(.case.has-scene) { padding-top: 16px; padding-bottom: 16px; }
+  .case.has-scene { height: calc(100dvh - var(--topbar-h, 61px) - 32px); grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; }
+  .case.has-scene > .monitor { position: relative; top: auto; }
+  .case.has-scene .chart { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
 }
 
 /* ---------- small screens ---------- */
