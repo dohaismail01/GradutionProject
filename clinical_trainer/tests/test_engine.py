@@ -3,7 +3,7 @@ import pytest
 from app import engine
 from app.case_data import CASE1, review_flags
 from app.models import Answer, CaseState
-from tests.helpers import play_ideal
+from tests.helpers import ideal_answer, play_ideal
 
 
 def start(level="easy", **kw):
@@ -228,3 +228,63 @@ def test_review_flags_listed():
     flagged = review_flags()
     assert any(sid == "ich" for sid, _, _ in flagged)
     assert len(flagged) < 25
+
+
+# --------------------------------------------------------------------------- reasons for the ideal path
+def _to_stage(state, stage_id):
+    """Play ideally until this stage is open."""
+    for _ in range(40):
+        if state.stage_id == stage_id:
+            return state
+        st = CASE1.stages[state.stage_id]
+        ans = ideal_answer(state)
+        if st.kind == "orders":
+            for oid in ans.selected:
+                engine.place_order(state, CASE1, oid)
+            engine.finish_stage(state, CASE1)
+        else:
+            engine.finish_stage(state, CASE1, ans)
+    raise AssertionError(f"never reached {stage_id}")
+
+
+@pytest.mark.parametrize("level,hs", [("easy", None), ("medium", False), ("medium", True), ("hard", None)])
+def test_every_ideal_line_has_its_reason(level, hs):
+    for m in engine.final_review(play_ideal(level, hs))["moves"]:
+        if m["ideal_path"] and not m["ideal_path"][0].startswith("1. "):  # ranking stages show the order instead
+            assert [r["label"] for r in m["ideal_reasons"]] == m["ideal_path"]
+            assert all(r["why"] for r in m["ideal_reasons"])
+
+
+def _choose_wrong(s):
+    """Pick a wrong answer at a single-choice stage: the ideal reason must still be there, in the authored words."""
+    opts = engine.available_options(CASE1.stages[s.stage_id], s)
+    ideal = [engine.resolve_outcome(o, s).feedback for o in opts if engine.resolve_outcome(o, s).grade == "ideal"]
+    wrong = next(o for o in opts if engine.resolve_outcome(o, s).grade != "ideal")
+    move, _ = engine.finish_stage(s, CASE1, Answer(selected=[wrong.id]))
+    assert ideal and [r.label for r in move.ideal_reasons] == move.ideal_labels
+    assert all(fb in move.ideal_reasons[0].why for fb in ideal)
+
+
+@pytest.mark.parametrize("level,hs", [("easy", None), ("medium", False), ("medium", True)])
+@pytest.mark.parametrize("stage_id", ["reperf", "vf"])
+def test_wrong_single_choice_still_gets_the_ideal_reason(level, hs, stage_id):
+    _choose_wrong(_to_stage(start(level, hidden_stroke=hs), stage_id))
+
+
+def test_wrong_choice_in_the_dissection_stage_gets_the_ideal_reason():
+    s = start("hard")
+    hint = next(o for o in engine.available_options(CASE1.stages["triage"], s)
+                if engine.resolve_outcome(o, s).effects.flags.get("dissection_suspected")
+                and not engine.resolve_outcome(o, s).effects.flags.get("dissection_confirmed"))
+    engine.place_order(s, CASE1, hint.id)
+    engine.finish_stage(s, CASE1)
+    assert s.stage_id == "dissection_dx"
+    _choose_wrong(s)
+
+
+def test_cases_saved_before_the_reasons_still_open():
+    old = play_ideal("easy").model_dump()
+    old.pop("stage_ideal_reasons")
+    for m in old["history"]:
+        m.pop("ideal_reasons")
+    assert all(m["ideal_reasons"] == [] for m in engine.final_review(CaseState.model_validate(old))["moves"])

@@ -71,6 +71,14 @@ def add_citations(deps: Deps, move: Move, limit: int = 1) -> None:
             continue
         hits = deps.search(f"{it.label} {move.stage_title}", k=limit, lecture=lec)
         it.citations = [f"{h['lecture']} lecture, p.{h['page']}" for h in hits]
+    # A step the student did or missed is already cited above. Only look up the ones a wrong choice replaced.
+    cited = {it.label for it in move.items if it.grade == "ideal"}
+    for r in move.ideal_reasons:
+        lec = _lecture_of(r.anchor, lectures)
+        if lec is None or r.label in cited or cited & set(r.label.split(" or ")):
+            continue
+        hits = deps.search(f"{r.label} {move.stage_title}", k=limit, lecture=lec)
+        r.citations = [f"{h['lecture']} lecture, p.{h['page']}" for h in hits]
 
 
 def option_views(state: CaseState, case: CaseSpec) -> list[OptionView]:

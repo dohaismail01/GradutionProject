@@ -404,6 +404,7 @@ The same object as `review` in the last `/submit` response. Use this endpoint to
       "your_choices": [ { "label": "Primary PCI …", "grade": "Ideal", "points": 3, "feedback": "…",
                           "ideal_better": null, "citations": ["IHD lecture, p.16"], "missed": false } ],
       "ideal_path": ["Primary PCI (activate the cath lab / arrange transfer)"],
+      "ideal_reasons": [{ "label": "Primary PCI (activate the cath lab / arrange transfer)", "why": "Primary PCI is the preferred reperfusion when it can be done in under 120 minutes.", "citations": ["IHD lecture, p.16"] }],
       "points": 3, "max_points": 3,
       "consequence": null,
       "justification": { "text": "Primary PCI is available on site …", "score": 2, "comment": "Good reasoning." }
