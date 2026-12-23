@@ -112,6 +112,10 @@ def make_engine(url: str) -> Engine:
     kw: dict[str, Any] = {"future": True}
     if url.startswith("sqlite"):
         kw["connect_args"] = {"check_same_thread": False}
+    else:
+        # hosted PostgreSQL (e.g. Neon) closes idle connections: test each one before use
+        kw["pool_pre_ping"] = True
+        kw["pool_recycle"] = 280
     eng = create_engine(url, **kw)
     if url.startswith("sqlite"):
 

@@ -46,7 +46,8 @@ export class ApiError extends Error {
   }
 }
 
-export const API_URL = "http://localhost:8000";
+// Local dev: the backend at http://localhost:8000. Online demo build: VITE_API_URL=/api (same address as the site).
+export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 /** fetch wrapper: sends the login cookie, parses JSON, throws ApiError on 4xx/5xx. */
 export async function api<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<T> {

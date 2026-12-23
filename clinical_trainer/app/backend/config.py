@@ -17,7 +17,15 @@ def _bool(name: str, default: str = "0") -> bool:
 
 def _db_url() -> str:
     """DATABASE_URL from .env; a relative SQLite path is taken from the project folder, not the current directory."""
-    url = os.getenv("DATABASE_URL") or "sqlite:///data/app.db"
+    url = (os.getenv("DATABASE_URL") or "sqlite:///data/app.db").strip()
+    # Accept the string as copied from a dashboard: "psql 'postgresql://...'" or with quotes around it.
+    if url.startswith("psql "):
+        url = url[5:].strip()
+    url = url.strip("'\"").strip()
+    # Hosted PostgreSQL (Neon, Render, Supabase) gives postgres:// or postgresql://; SQLAlchemy needs the psycopg driver name.
+    for scheme in ("postgres://", "postgresql://"):
+        if url.startswith(scheme):
+            url = "postgresql+psycopg://" + url[len(scheme):]
     prefix = "sqlite:///"
     if url.startswith(prefix) and url != "sqlite:///:memory:":
         path = url[len(prefix):]
