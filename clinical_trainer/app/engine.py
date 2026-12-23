@@ -18,6 +18,7 @@ from .models import (
     CaseSpec,
     CaseState,
     GradedItem,
+    IdealReason,
     Move,
     Option,
     OptionView,
@@ -209,6 +210,18 @@ def _ideal_slots(stage: Stage, state: CaseState) -> list[list[Option]]:
     return slots
 
 
+def _ideal_reasons(slots: list[list[Option]], state: CaseState) -> list[IdealReason]:
+    """The authored reason for each line of the ideal path, read before the student's choice changes the flags."""
+    return [
+        IdealReason(
+            label=" or ".join(o.label for o in s),
+            why=" ".join(dict.fromkeys(resolve_outcome(o, state).feedback for o in s)),
+            anchor=s[0].anchor,
+        )
+        for s in slots
+    ]
+
+
 def enter_stage(state: CaseState, case: CaseSpec) -> None:
     stage = case.stages[state.stage_id]
     if stage.on_enter is not None:
@@ -217,10 +230,12 @@ def enter_stage(state: CaseState, case: CaseSpec) -> None:
     state.stage_points = 0
     state.stage_clock_start = state.clock_min
     state.narration = {}
+    state.stage_ideal_reasons = []
     if stage.kind in ("orders", "multi"):
         slots = _ideal_slots(stage, state)
         state.stage_slots = [[o.id for o in s] for s in slots]
         state.stage_ideal_labels = [" or ".join(o.label for o in s) for s in slots]
+        state.stage_ideal_reasons = _ideal_reasons(slots, state)
         state.stage_max = POINTS["ideal"] * len(slots)
     elif stage.kind in ("single", "rank"):
         ideal = [o for o in available_options(stage, state) if resolve_outcome(o, state).grade == "ideal"]
@@ -231,6 +246,7 @@ def enter_stage(state: CaseState, case: CaseSpec) -> None:
             state.stage_max = POINTS["ideal"]
         else:
             state.stage_ideal_labels = [" or ".join(o.label for o in ideal)] if ideal else []
+            state.stage_ideal_reasons = _ideal_reasons([ideal], state) if ideal else []
             state.stage_max = POINTS["ideal"] if ideal else 0
     else:
         state.stage_slots, state.stage_ideal_labels, state.stage_max = [], [], 0
@@ -495,6 +511,7 @@ def finish_stage(
         points=state.stage_points,
         max_points=state.stage_max,
         ideal_labels=list(state.stage_ideal_labels),
+        ideal_reasons=list(state.stage_ideal_reasons),
         justification_text=answer.justification,
         consequence=consequence,
     )
@@ -559,6 +576,7 @@ def final_review(state: CaseState) -> dict[str, Any]:
                     for i in m.items
                 ],
                 "ideal_path": m.ideal_labels,
+                "ideal_reasons": [{"label": x.label, "why": x.why, "citations": x.citations} for x in m.ideal_reasons],
                 "points": m.points,
                 "max_points": m.max_points,
                 "consequence": m.consequence,

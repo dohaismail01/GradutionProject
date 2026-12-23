@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Vitals } from "../api";
+import { HeartTrace } from "./HeartTrace";
 
 type Trend = "up" | "down" | "steady";
 
@@ -20,7 +21,9 @@ export function isAlarm(v: Vitals) {
 
 type Channel = { key: string; label: string; value: string; unit: string; cls: string; trend?: Trend };
 
-export function VitalsMonitor({ clock, minutes, vitals }: { clock: string; minutes: number; vitals: Vitals }) {
+type Props = { clock: string; minutes: number; vitals: Vitals; paused: boolean; onPause: () => void };
+
+export function VitalsMonitor({ clock, minutes, vitals, paused, onPause }: Props) {
   // Remember which channels changed since the last update, so each one can flash once.
   const [seen, setSeen] = useState(vitals);
   const [changedKeys, setChangedKeys] = useState<string[]>([]);
@@ -58,15 +61,19 @@ export function VitalsMonitor({ clock, minutes, vitals }: { clock: string; minut
             </dd>
           </div>
         ))}
-        <div className="channel ch-rhythm">
-          <dt>Rhythm</dt>
-          <dd>
-            <span key={vitals.rhythm} className={`channel-val channel-text${changed("rhythm") ? " is-changed" : ""}`}>
-              {vitals.rhythm}
-            </span>
-          </dd>
-        </div>
       </dl>
+      <div className="monitor-rhythm">
+        <p>
+          <span className="sr-only">Rhythm: </span>
+          <span key={vitals.rhythm} className={`rhythm-name${changed("rhythm") ? " is-changed" : ""}`}>{vitals.rhythm}</span>
+        </p>
+        <div className="trace">
+          <HeartTrace vitals={vitals} paused={paused} />
+          <button type="button" className="trace-toggle" aria-label={paused ? "Play movement" : "Pause movement"} title={paused ? "Play movement" : "Pause movement"} onClick={onPause}>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d={paused ? "M3 1.5L10.5 6L3 10.5Z" : "M2.5 1.5H5V10.5H2.5ZM7 1.5H9.5V10.5H7Z"} /></svg>
+          </button>
+        </div>
+      </div>
       <p className="sr-only" role="status" aria-live="polite">
         {`Clock ${clock}. Heart rate ${vitals.hr}. Blood pressure ${vitals.bp}. Oxygen saturation ${vitals.spo2} percent. Respiratory rate ${vitals.rr}. Rhythm ${vitals.rhythm}.${alarm ? " Alarm." : ""}`}
       </p>

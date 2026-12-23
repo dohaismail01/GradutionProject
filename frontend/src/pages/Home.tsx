@@ -2,9 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { CaseStage, MyHistory, MySessions } from "../api";
 import { useAuth } from "../auth/AuthContext";
-import { Chip, ErrorNote, Loading } from "../components/Bits";
+import { ErrorNote, Loading } from "../components/Bits";
+import { NextStep } from "../components/NextStep";
+import { ScoreClimb } from "../components/ScoreClimb";
 import { call, errorMessage } from "../lib/call";
-import { fmtDate, levelLabel, modeLabel } from "../lib/format";
+import { fmtDate, fmtDay, levelLabel, modeLabel } from "../lib/format";
+
+const LEVELS = ["easy", "medium", "hard"] as const;
+const FEW = 4; // results shown before "Show all"
 
 export default function Home() {
   const { user } = useAuth();
@@ -12,6 +17,7 @@ export default function Home() {
   const [sessions, setSessions] = useState<MySessions | null>(null);
   const [history, setHistory] = useState<MyHistory | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -37,13 +43,13 @@ export default function Home() {
   }
 
   const unfinished = sessions?.in_progress.filter((s) => s.kind === "case") ?? [];
-  const lastPlacement = history?.placements[0];
+  const placement = history?.placements[0];
+  const cases = history?.cases ?? [];
 
   return (
     <div className="home">
       <header className="page-head">
         <h1>Hello, {user?.name.split(" ")[0]}.</h1>
-        <p className="lede">Start a new case, pick up where you stopped, or look back at your results.</p>
       </header>
 
       {err && <ErrorNote onRetry={load}>{err}</ErrorNote>}
@@ -51,18 +57,20 @@ export default function Home() {
 
       {sessions && history && (
         <>
-          {unfinished.length > 0 && (
-            <section className="block" aria-labelledby="continue-h">
-              <h2 id="continue-h">Continue</h2>
+          <NextStep unfinished={unfinished[0]} placement={placement} busyId={busyId} onResume={(id) => void resume(id)} />
+
+          {unfinished.length > 1 && (
+            <section className="block" aria-labelledby="open-h">
+              <h2 id="open-h">Other open cases</h2>
               <ul className="rows">
-                {unfinished.map((s) => (
+                {unfinished.slice(1).map((s) => (
                   <li key={s.id} className="row">
                     <div className="row-main">
                       <p className="row-title">{s.progress}</p>
-                      <p className="row-sub">{modeLabel(s.mode)} mode, {levelLabel(s.level)} level. Started {fmtDate(s.started_at)}.</p>
+                      <p className="row-sub">{levelLabel(s.level)} level, {modeLabel(s.mode)} mode. Started {fmtDate(s.started_at)}.</p>
                     </div>
-                    <button className="btn btn-primary" disabled={busyId === s.id} onClick={() => void resume(s.id)}>
-                      {busyId === s.id ? "Opening" : "Continue case"}
+                    <button className="btn btn-line" disabled={busyId === s.id} onClick={() => void resume(s.id)}>
+                      {busyId === s.id ? "Opening" : "Continue"}
                     </button>
                   </li>
                 ))}
@@ -70,73 +78,77 @@ export default function Home() {
             </section>
           )}
 
-          <section className="block" aria-labelledby="new-h">
-            <h2 id="new-h">Start something new</h2>
-            <div className="starts">
-              <div className="start">
-                <h3>Placement test</h3>
-                <p>Ten questions from the lectures. The result sets your level, and shows the topics to revise.</p>
-                <Link className="btn btn-primary" to="/placement">Take the placement test</Link>
-              </div>
-              <div className="start">
-                <h3>A new case</h3>
-                <p>
-                  {lastPlacement
-                    ? `Starts at your ${levelLabel(lastPlacement.level)} level from your last placement test. You can choose a different level.`
-                    : "Take the placement test first, or choose a level yourself."}
-                </p>
-                <Link className="btn btn-line" to="/case/new">Start a case</Link>
-              </div>
-            </div>
-          </section>
+          <div className="home-grid">
+            <section className="panel" aria-labelledby="climb-h">
+              <h2 id="climb-h">Your case scores</h2>
+              {cases.length > 0 ? <ScoreClimb cases={cases} /> : (
+                <div className="climb-empty">
+                  <svg viewBox="0 0 400 130" aria-hidden="true"><path d="M8 118L90 84L130 98L215 48L250 66L340 12" /><circle cx="340" cy="12" r="6" /></svg>
+                  <p>Finish a case and your score appears here. Each new case adds a point to your climb.</p>
+                </div>
+              )}
+            </section>
 
-          <section className="block" aria-labelledby="results-h">
-            <h2 id="results-h">Your results</h2>
-            {history.cases.length === 0 && history.placements.length === 0 ? (
-              <p className="empty">Nothing here yet. Finished placement tests and cases will appear here.</p>
-            ) : (
-              <>
-                {history.cases.length > 0 && (
-                  <>
-                    <h3 className="sub">Cases</h3>
-                    <ul className="rows">
-                      {history.cases.map((c) => (
-                        <li key={c.id} className="row">
-                          <div className="row-main">
-                            <p className="row-title">
-                              {c.score} of {c.max_score} points <span className="pct">({Math.round(c.percent)}%)</span>
-                            </p>
-                            <p className="row-sub">{modeLabel(c.mode)} mode, {levelLabel(c.level)} level. Finished {fmtDate(c.finished_at)}.</p>
-                            {c.outcome && <p className="row-outcome">{c.outcome}</p>}
-                          </div>
-                          <Link className="btn btn-line" to={`/case/${c.id}/review`}>Open review</Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {history.placements.length > 0 && (
-                  <>
-                    <h3 className="sub">Placement tests</h3>
-                    <ul className="rows">
-                      {history.placements.map((p) => (
-                        <li key={p.id} className="row">
-                          <div className="row-main">
-                            <p className="row-title">{levelLabel(p.level)} level <span className="pct">({Math.round(p.score_percent)}%)</span></p>
-                            <p className="row-sub">{fmtDate(p.finished_at)}</p>
-                            {p.weak_topics.length > 0 && (
-                              <p className="row-chips"><span className="cites-label">Revise</span>{p.weak_topics.map((t) => <Chip key={t}>{t}</Chip>)}</p>
-                            )}
-                          </div>
-                          <Link className="btn btn-line" to={`/case/new?placement=${p.id}`}>Start a case</Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </>
-            )}
-          </section>
+            <section className="panel" aria-labelledby="level-h">
+              <h2 id="level-h">Your level</h2>
+              <ol className="levels">
+                {LEVELS.map((l) => (
+                  <li key={l} className={placement?.level === l ? "is-on" : undefined} aria-current={placement?.level === l ? "true" : undefined}>{levelLabel(l)}</li>
+                ))}
+              </ol>
+              {placement ? (
+                <>
+                  <p className="level-from">{Math.round(placement.score_percent)}% in your placement test on {fmtDay(placement.finished_at)}.</p>
+                  <h3>Topics to revise</h3>
+                  {placement.weak_topics.length > 0
+                    ? <ul className="topics">{placement.weak_topics.map((t) => <li key={t}>{t}</li>)}</ul>
+                    : <p className="empty">No weak topics in your last test.</p>}
+                </>
+              ) : <p className="level-from">Take the placement test to find your level and the topics to revise.</p>}
+            </section>
+          </div>
+
+          {cases.length > 0 && (
+            <section className="block" aria-labelledby="results-h">
+              <h2 id="results-h">Finished cases</h2>
+              <ul className="rows" id="finished-cases">
+                {(showAll ? cases : cases.slice(0, FEW)).map((c) => (
+                  <li key={c.id} className="row">
+                    <span className="row-pct">{Math.round(c.percent)}%</span>
+                    <div className="row-main">
+                      <p className="row-title">{levelLabel(c.level)} level, {modeLabel(c.mode)} mode</p>
+                      <p className="row-sub">{c.score} of {c.max_score} points. Finished {fmtDate(c.finished_at)}.</p>
+                      {c.outcome && <p className="row-outcome">{c.outcome}</p>}
+                    </div>
+                    <Link className="btn btn-line" to={`/case/${c.id}/review`}>Open review</Link>
+                  </li>
+                ))}
+              </ul>
+              {cases.length > FEW && (
+                <button className="btn btn-quiet rows-more" aria-expanded={showAll} aria-controls="finished-cases" onClick={() => setShowAll(!showAll)}>
+                  {showAll ? "Show fewer cases" : `Show all ${cases.length} cases`}
+                </button>
+              )}
+            </section>
+          )}
+
+          {history.placements.length > 1 && (
+            <section className="block" aria-labelledby="tests-h">
+              <h2 id="tests-h">Placement tests</h2>
+              <ul className="rows">
+                {history.placements.map((p) => (
+                  <li key={p.id} className="row">
+                    <span className="row-pct">{Math.round(p.score_percent)}%</span>
+                    <div className="row-main">
+                      <p className="row-title">{levelLabel(p.level)} level</p>
+                      <p className="row-sub">{fmtDate(p.finished_at)}</p>
+                    </div>
+                    <Link className="btn btn-line" to={`/case/new?placement=${p.id}`}>Start a case</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </div>

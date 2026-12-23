@@ -111,10 +111,17 @@ class ReviewJustification(_Open):
     comment: str | None
 
 
+class IdealReasonOut(_Open):
+    label: str = Field(description="The same text as in ideal_path")
+    why: str
+    citations: list[str] = []
+
+
 class ReviewMove(_Open):
     stage: str
     your_choices: list[MoveItem]
     ideal_path: list[str]
+    ideal_reasons: list[IdealReasonOut] = Field([], description="Why each ideal_path line is ideal. Empty for ranking stages and for cases finished before this field was added")
     points: int
     max_points: int
     consequence: str | None = None

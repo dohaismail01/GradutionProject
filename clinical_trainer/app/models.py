@@ -148,6 +148,14 @@ class GradedItem(BaseModel):
     kind: Literal["chosen", "missed"] = "chosen"
 
 
+class IdealReason(BaseModel):
+    """Why one line of the ideal path is ideal (the authored feedback of that option). Final review only."""
+    label: str  # the same text as in ideal_labels
+    why: str
+    anchor: str = ""
+    citations: list[str] = Field(default_factory=list)
+
+
 class Move(BaseModel):
     stage_id: str
     stage_title: str
@@ -157,6 +165,7 @@ class Move(BaseModel):
     points: int
     max_points: int
     ideal_labels: list[str]
+    ideal_reasons: list[IdealReason] = Field(default_factory=list)  # empty for moves saved before this field existed
     justification_text: str | None = None
     justification_score: int | None = None
     justification_comment: str | None = None
@@ -188,6 +197,7 @@ class CaseState(BaseModel):
     stage_max: int = 0
     stage_slots: list[list[str]] = Field(default_factory=list)  # ideal "slots" (groups of equivalent ideal ids)
     stage_ideal_labels: list[str] = Field(default_factory=list)
+    stage_ideal_reasons: list[IdealReason] = Field(default_factory=list)
     weak_topics: list[str] = Field(default_factory=list)
     narration: dict[str, Any] = Field(default_factory=dict)  # cached LLM scenario for current stage
     outcome_summary: str | None = None

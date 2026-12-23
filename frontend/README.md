@@ -1,4 +1,4 @@
-# Clinical Exam Trainer: frontend
+# APEXA: frontend
 
 React + TypeScript (Vite). It talks to the backend API in `../clinical_trainer` (Farah and the backend folder).
 

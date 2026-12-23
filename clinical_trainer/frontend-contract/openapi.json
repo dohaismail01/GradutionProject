@@ -1268,6 +1268,34 @@
         ],
         "title": "HealthOut"
       },
+      "IdealReasonOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "The same text as in ideal_path"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citations",
+            "default": []
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "label",
+          "why"
+        ],
+        "title": "IdealReasonOut"
+      },
       "LectureImageOut": {
         "properties": {
           "id": {
@@ -2130,6 +2158,15 @@
             },
             "type": "array",
             "title": "Ideal Path"
+          },
+          "ideal_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/IdealReasonOut"
+            },
+            "type": "array",
+            "title": "Ideal Reasons",
+            "description": "Why each ideal_path line is ideal. Empty for ranking stages and for cases finished before this field was added",
+            "default": []
           },
           "points": {
             "type": "integer",

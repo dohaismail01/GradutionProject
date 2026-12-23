@@ -42,9 +42,16 @@ export function PatientFileDialog({ caseId, open, refreshKey, onClose }: Props) 
         {file && (
           <>
             <h3 className="drawer-sub">Now: {file.clock}</h3>
-            <p className="pf-vitals">
-              HR {file.vitals.hr}, BP {file.vitals.bp}, RR {file.vitals.rr}, SpO₂ {file.vitals.spo2}%, {file.vitals.temp.toFixed(1)}°C, {file.vitals.rhythm}
-            </p>
+            <dl className="pf-vitals">
+              {[
+                ["Heart rate", file.vitals.hr, "bpm"],
+                ["Blood pressure", file.vitals.bp, "mmHg"],
+                ["SpO₂", file.vitals.spo2, "%"],
+                ["Resp. rate", file.vitals.rr, "/min"],
+                ["Temp", file.vitals.temp.toFixed(1), "°C"],
+                ["Rhythm", file.vitals.rhythm, ""],
+              ].map(([name, value, unit]) => <div key={name}><dt>{name}</dt><dd>{value} <span>{unit}</span></dd></div>)}
+            </dl>
 
             <h3 className="drawer-sub">Results</h3>
             {file.results.length === 0 ? (
@@ -69,7 +76,10 @@ export function PatientFileDialog({ caseId, open, refreshKey, onClose }: Props) 
               <p className="field-hint">Nothing yet.</p>
             ) : (
               <ul className="pf-list pf-actions">
-                {file.actions.map((a, i) => <li key={i}>{a}</li>)}
+                {file.actions.map((a, i) => {
+                  const [, time, text] = /^\[(\+\d+ min)\] (.*)$/s.exec(a) ?? [null, "", a];
+                  return <li key={i}>{time && <span className="pf-time">{time}</span>}<span>{text}</span></li>;
+                })}
               </ul>
             )}
           </>
