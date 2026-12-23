@@ -90,7 +90,8 @@ export function TestSearch({ caseId, disabled, onOrder }: Props) {
         autoComplete="off"
         placeholder="For example: ECG, troponin, blood pressure in both arms"
         value={q}
-        disabled={disabled || busy}
+        disabled={disabled}
+        readOnly={busy} // not disabled: a disabled box loses the cursor
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={onKey}
         role="combobox"

@@ -28,8 +28,22 @@ const GRADE_CLASS: Record<Grade, string> = {
 };
 export const gradeClass = (g: Grade) => GRADE_CLASS[g];
 
-export function GradeBadge({ grade }: { grade: Grade }) {
-  return <span className={`grade ${gradeClass(grade)}`}>{grade}</span>;
+const GRADE_SIGN: Record<Grade | "Missed", string> = {
+  Ideal: "M3 8.5L6.5 12L13 4.5",
+  Acceptable: "M2.5 9C4.5 5.5 6.5 5.5 8 8S11.5 10.5 13.5 7",
+  "Not useful": "M3.5 8H12.5",
+  Harmful: "M4 4L12 12M12 4L4 12",
+  Missed: "M8 3.5V9M8 12.4V12.5",
+};
+
+/** The grade as a word with its own sign, so it never depends on colour alone. */
+export function GradeBadge({ grade }: { grade: Grade | "Missed" }) {
+  return (
+    <span className={`grade ${grade === "Missed" ? "g-missed" : gradeClass(grade)}`}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={GRADE_SIGN[grade]} /></svg>
+      {grade}
+    </span>
+  );
 }
 
 export function Chip({ children }: { children: ReactNode }) {

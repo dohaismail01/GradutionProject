@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { AuthLayout } from "../components/AuthLayout";
 import { ErrorNote } from "../components/Bits";
+import { PasswordInput } from "../components/PasswordInput";
 import { errorMessage, fieldErrors, isStatus } from "../lib/call";
 
 export default function Register() {
@@ -39,13 +41,12 @@ export default function Register() {
   }
 
   return (
-    <div className="auth">
-      <div className="auth-intro">
-        <h1>Create your account.</h1>
-        <p>Your placement result, cases and scores are saved to your account, so you can stop and continue later.</p>
-      </div>
+    <AuthLayout
+      title="Create your account."
+      intro="Your placement result, cases and scores are saved to your account, so you can stop and continue later."
+    >
       <form className="auth-form" onSubmit={submit} noValidate>
-        <h2>Register</h2>
+        <h2 className="sr-only">Register</h2>
         {err && <ErrorNote>{err}</ErrorNote>}
         <div className="field">
           <label className="field-label" htmlFor="name">Full name</label>
@@ -59,7 +60,7 @@ export default function Register() {
         </div>
         <div className="field">
           <label className="field-label" htmlFor="password">Password</label>
-          <input id="password" className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} aria-invalid={!!fields.password} aria-describedby="pw-hint" />
+          <PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} aria-invalid={!!fields.password} aria-describedby="pw-hint" />
           <p id="pw-hint" className="field-hint">At least 8 characters.</p>
           {fields.password && <p className="field-error">{fields.password}</p>}
         </div>
@@ -72,6 +73,6 @@ export default function Register() {
         <button className="btn btn-primary btn-block" type="submit" disabled={busy || !name || !email || password.length < 8 || !gender}>{busy ? "Creating account" : "Create account"}</button>
         <p className="auth-switch">Already registered? <Link to="/login">Log in</Link></p>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

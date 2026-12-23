@@ -8,7 +8,7 @@ export function ItemRow({ item }: { item: MoveItem }) {
     return (
       <li className="item item-missed">
         <div className="item-head">
-          <span className="grade g-missed">Missed</span>
+          <GradeBadge grade="Missed" />
           <span className="item-label">{item.label}</span>
           <span className="item-points">{signed(item.points)}</span>
         </div>

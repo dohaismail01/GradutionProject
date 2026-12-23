@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { PlacementAnswer, PlacementQuestion, PlacementStart } from "../api";
 import { ErrorNote, Loading } from "../components/Bits";
+import { TestClimb } from "../components/TestClimb";
 import { call, errorMessage } from "../lib/call";
 
 export default function Placement() {
@@ -31,7 +32,8 @@ export default function Placement() {
   }, []);
 
   useEffect(() => {
-    heading.current?.focus();
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
   }, [q?.index]);
 
   async function send() {
@@ -61,35 +63,42 @@ export default function Placement() {
     );
   }
 
+  const last = q.index + 1 === q.total;
   return (
     <div className="placement">
-      <p className="progress-text" id="pq-progress">Question {q.index + 1} of {q.total}</p>
-      <div className="segments" role="progressbar" aria-valuemin={1} aria-valuemax={q.total} aria-valuenow={q.index + 1} aria-labelledby="pq-progress">
-        {Array.from({ length: q.total }, (_, i) => (
-          <span key={i} className={`segment${i < q.index ? " is-done" : i === q.index ? " is-now" : ""}`} />
-        ))}
+      <div className="test-top">
+        <p className="test-count" id="pq-progress">Question {q.index + 1} <span>of {q.total}</span></p>
+        <p className="test-goal">{last ? "Last question before your level" : "Your level is at the top"}</p>
+      </div>
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={q.total} aria-valuenow={q.index} aria-valuetext={`${q.index} of ${q.total} questions answered`} aria-labelledby="pq-progress">
+        <TestClimb answered={q.index} total={q.total} waiting={busy} />
       </div>
 
-      <h1 className="question" tabIndex={-1} ref={heading}>{q.stem}</h1>
-
-      <form onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <fieldset className="choices">
-          <legend className="sr-only">Answer options</legend>
-          {q.options.map((o, i) => (
-            <label key={`${q.index}-${i}`} className={`choice${choice === i ? " is-on" : ""}`}>
-              <input type="radio" name={`q${q.index}`} checked={choice === i} onChange={() => setChoice(i)} disabled={busy} />
-              <span>{o}</span>
-            </label>
-          ))}
-        </fieldset>
+      <form className="test-card" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <div key={q.index} className="test-question">
+          <h1 className="question" tabIndex={-1} ref={heading}>{q.stem}</h1>
+          <fieldset className="test-options">
+            <legend className="sr-only">Answer options</legend>
+            {q.options.map((o, i) => (
+              <label key={i} className="test-option">
+                <input type="radio" name={`q${q.index}`} checked={choice === i} onChange={() => setChoice(i)} disabled={busy} />
+                <span className="test-letter" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+                <span className="test-text">{o}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
         {err && <ErrorNote>{err}</ErrorNote>}
         <div className="actions">
           <button className="btn btn-primary" type="submit" disabled={choice === null || busy}>
-            {busy ? "Checking" : q.index + 1 === q.total ? "Submit and see my level" : "Submit answer"}
+            {busy ? (last ? "Finding your level" : "Writing the next question") : last ? "Submit and see my level" : "Submit answer"}
           </button>
-          {busy && <span className="field-hint">The next question can take a few seconds.</span>}
+          <span className="field-hint" role="status">
+            {busy ? "This can take a few seconds." : choice === null ? "Choose one answer." : ""}
+          </span>
         </div>
       </form>
+      {q.index === 0 && <p className="test-note">You see the correct answers at the end. Finish in one go: if you close or reload the page, the test starts again.</p>}
     </div>
   );
 }

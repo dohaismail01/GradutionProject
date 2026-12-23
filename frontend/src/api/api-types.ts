@@ -506,6 +506,23 @@ export interface components {
             /** Lecture Chunks */
             lecture_chunks: number;
         };
+        /** IdealReasonOut */
+        IdealReasonOut: {
+            /**
+             * Label
+             * @description The same text as in ideal_path
+             */
+            label: string;
+            /** Why */
+            why: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+        } & {
+            [key: string]: unknown;
+        };
         /** LectureImageOut */
         LectureImageOut: {
             /** Id */
@@ -830,6 +847,12 @@ export interface components {
             your_choices: components["schemas"]["MoveItem"][];
             /** Ideal Path */
             ideal_path: string[];
+            /**
+             * Ideal Reasons
+             * @description Why each ideal_path line is ideal. Empty for ranking stages and for cases finished before this field was added
+             * @default []
+             */
+            ideal_reasons: components["schemas"]["IdealReasonOut"][];
             /** Points */
             points: number;
             /** Max Points */

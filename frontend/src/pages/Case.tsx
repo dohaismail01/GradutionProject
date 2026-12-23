@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useLocation, useNavigate, useParams } from "react-router-dom";
 import { isTeachingMove, type CaseStage, type OrderResult, type SubmitResult, type Vitals } from "../api";
-import { ErrorNote, Loading } from "../components/Bits";
-import { MoveReview, ItemRow } from "../components/MoveReview";
+import { ErrorNote, GradeBadge, gradeClass, Loading } from "../components/Bits";
+import { MoveReview } from "../components/MoveReview";
 import { PatientFileDialog } from "../components/PatientFileDialog";
 import { PatientScene } from "../components/PatientScene";
 import { patientStateFromVitals, worseOf } from "../lib/patientState";
@@ -11,7 +11,7 @@ import { StageInputs } from "../components/StageInputs";
 import { TestSearch } from "../components/TestSearch";
 import { VitalsMonitor } from "../components/VitalsMonitor";
 import { call, errorMessage, isStatus } from "../lib/call";
-import { levelLabel, modeLabel } from "../lib/format";
+import { levelLabel, modeLabel, signed } from "../lib/format";
 
 type Header = {
   clock: string;
@@ -60,6 +60,7 @@ export default function Case() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false); // stops the heartbeat line and the breathing
   const [fileOpen, setFileOpen] = useState(false);
   const stageHeading = useRef<HTMLHeadingElement>(null);
   const logKey = useRef(0);
@@ -159,7 +160,7 @@ export default function Case() {
 
   return (
     <div className="case has-scene">
-      <VitalsMonitor clock={snap.clock} minutes={snap.minutes_since_arrival} vitals={snap.vitals} />
+      <VitalsMonitor clock={snap.clock} minutes={snap.minutes_since_arrival} vitals={snap.vitals} paused={paused} onPause={() => setPaused(!paused)} />
 
       <div className="case-bar">
         <div className="case-tags">
@@ -170,7 +171,7 @@ export default function Case() {
         <button className="btn btn-line" onClick={() => setFileOpen(true)}>Patient file</button>
       </div>
 
-      <PatientScene state={patient} showLabel={teaching} />
+      <PatientScene state={patient} breaths={snap.vitals.rr} paused={paused} showLabel={teaching} />
 
       <article className="chart">
         {pending && pending.move ? (
@@ -191,34 +192,28 @@ export default function Case() {
 
             {stage.kind === "orders" ? (
               <div className="orders">
-                <p className="budget" role="status">
-                  {stage.budget_left != null && stage.budget_total != null
-                    ? `${stage.budget_left} of ${stage.budget_total} orders left`
-                    : ""}
-                </p>
+                {stage.budget_left != null && stage.budget_total != null && (
+                  <p className="budget" role="status">
+                    <span className="budget-pips" aria-hidden="true">
+                      {Array.from({ length: stage.budget_total }, (_, i) => <i key={i} className={i < ordered ? "is-used" : undefined} />)}
+                    </span>
+                    {stage.budget_left} of {stage.budget_total} orders left
+                  </p>
+                )}
                 <TestSearch caseId={id} disabled={busy || stage.budget_left === 0} onOrder={onOrder} />
 
                 {log.length > 0 && (
                   <ol className="order-log" aria-label="Orders and results">
-                    {log.map((e) => (
-                      <li key={e.key} className="order">
-                        <p className="order-head"><span className="order-time">{e.clock}</span> <strong>{e.label}</strong></p>
+                    {log.toReversed().map((e) => (
+                      <li key={e.key} className={`order${e.grading ? ` ${gradeClass(e.grading.grade)}-edge` : ""}`}>
+                        <p className="order-head">
+                          <span className="order-time">{e.clock}</span>
+                          <strong>{e.label}</strong>
+                          {e.grading && <><GradeBadge grade={e.grading.grade} /><span className="item-points">{signed(e.grading.points)}</span></>}
+                        </p>
                         <p className="order-result">{e.result}</p>
-                        {e.grading && (
-                          <ul className="items">
-                            <ItemRow
-                              item={{
-                                label: e.grading.label,
-                                grade: e.grading.grade,
-                                points: e.grading.points,
-                                feedback: e.grading.feedback,
-                                ideal_better: e.grading.ideal_better ?? null,
-                                citations: [],
-                                missed: false,
-                              }}
-                            />
-                          </ul>
-                        )}
+                        {e.grading && <p className="order-why">{e.grading.feedback}</p>}
+                        {e.grading?.ideal_better && <p className="item-better"><strong>Why the ideal choice is better.</strong> {e.grading.ideal_better}</p>}
                       </li>
                     ))}
                   </ol>
